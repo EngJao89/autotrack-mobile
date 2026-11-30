@@ -38,7 +38,7 @@ Falha HTTP **não** encerra a sessão Firebase automaticamente.
 | `client.ts` | Instância Axios, `apiRequest`, cancelamento, 401 refresh |
 | `errors.ts` | `ApiError` + helpers |
 | `health.ts` | `GET /v1/health` |
-| `users.ts` | `GET /v1/users/me` (`UserProfile`), `PATCH /v1/users/:id` — contrato em [Perfil do usuário](#perfil-do-usuário-atp-49) |
+| `users.ts` | `GET /v1/users/me` (`UserProfile`), `PATCH /v1/users/:id`, `DELETE /v1/users/:id` (`deleteCurrentUser`) — contrato em [Perfil do usuário](#perfil-do-usuário-atp-49) |
 | `vehicles.ts` | CRUD `/v1/vehicles` |
 | `maintenances.ts` | CRUD manutenções conforme OpenAPI |
 | `estimates.ts` | CRUD orçamentos de reparo (ATP-38) |
@@ -55,6 +55,7 @@ Contrato da `autotrack-api` consumido pelo Mobile (fonte: Swagger/`docs/api-mobi
 | Ler perfil | `GET /v1/users/me` (Bearer) | `UserProfile` | `401`; `404` sem bootstrap |
 | Ler por id | `GET /v1/users/:id` | `UserProfile` (só o próprio) | `401`; `403` outro id; `404` |
 | Atualizar parcial | `PATCH /v1/users/:id` | `ApiUser` | `400` `VALIDATION_ERROR`; `401`; `403`; `404`; `409` |
+| Excluir conta | `DELETE /v1/users/:id` | `204` (exclusão física + cascade) | `401`; `403`; `404` (já excluído) — ver [account-management.md](./account-management.md) |
 
 - **Rota do perfil autenticado:** o Mobile usa `GET /v1/users/me`. Não há rota nova nem presunção de rota.
 - **`UserProfile` não tem `firebaseUid`.** A identidade do Mobile vem sempre do Firebase (`firebaseUser.uid`), nunca do corpo de `/users/me`. O bootstrap e as mutações (`ApiUser`) ainda trazem o campo.

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -20,7 +21,7 @@ import {
  * Profile tab (ATP-50).
  * Data comes from the session slice (`useAuth().profile`), loaded from the API through the shared
  * Axios client and cleared on logout / identity switch. Manual refresh uses `refreshProfile`.
- * Edit and account management are entry points only; they belong to later activities.
+ * Account management (privacy, deletion) lives in `ManageAccountScreen` (ATP-53); edit is a later activity.
  */
 export function ProfileScreen() {
   const theme = useAppTheme();
@@ -143,7 +144,12 @@ export function ProfileScreen() {
               disabled={refreshing}
             />
             <Button label="Editar perfil (em breve)" variant="secondary" disabled />
-            <Button label="Gerenciar conta (em breve)" variant="secondary" disabled />
+            <Button
+              label="Gerenciar conta"
+              variant="secondary"
+              onPress={() => router.push('/profile/account')}
+              testID="open-manage-account"
+            />
             <Button label="Sair" variant="destructive" onPress={() => void signOut()} />
           </View>
         </Card>

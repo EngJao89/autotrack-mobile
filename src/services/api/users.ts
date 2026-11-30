@@ -17,6 +17,22 @@ export function getCurrentUser(options?: {
 }
 
 /**
+ * `DELETE /v1/users/:id` — physical delete of the caller's own profile (`204`).
+ * Vehicles, maintenances and estimates are removed by cascade (autotrack-api, ATP-30).
+ * `403` for any other id; `404` when the profile no longer exists (already deleted).
+ */
+export function deleteCurrentUser(
+  userId: string,
+  options?: { idToken?: string | null; signal?: AbortSignal }
+): Promise<void> {
+  return apiRequest<void>(`/v1/users/${userId}`, {
+    method: 'DELETE',
+    idToken: options?.idToken,
+    signal: options?.signal,
+  });
+}
+
+/**
  * `PATCH /v1/users/:id` — partial update of the caller's own profile (`403` for any other id).
  * Only sent fields change; `null` clears one.
  */

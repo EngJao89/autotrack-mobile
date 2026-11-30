@@ -16,8 +16,17 @@ WebBrowser.maybeCompleteAuthSession();
  */
 const UNCONFIGURED_CLIENT_ID = 'unconfigured.apps.googleusercontent.com';
 
-export function useGoogleSignIn() {
+type UseGoogleSignInOptions = {
+  /**
+   * Receives the Google `id_token`. Defaults to signing in; pass a stable callback to reuse the
+   * prompt for something else (e.g. re-authentication before deleting the account, ATP-53).
+   */
+  onIdToken?: (idToken: string) => Promise<void>;
+};
+
+export function useGoogleSignIn({ onIdToken }: UseGoogleSignInOptions = {}) {
   const { signInWithGoogleToken } = useAuth();
+  const handleIdToken = onIdToken ?? signInWithGoogleToken;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const handledResponse = useRef<string | null>(null);
@@ -52,12 +61,12 @@ export function useGoogleSignIn() {
     }
 
     queueMicrotask(() => setPending(true));
-    signInWithGoogleToken(idToken)
+    handleIdToken(idToken)
       .catch((err) => {
         setError(err instanceof Error ? err.message : 'Falha no login Google');
       })
       .finally(() => setPending(false));
-  }, [configured, response, signInWithGoogleToken]);
+  }, [configured, response, handleIdToken]);
 
   async function promptGoogleSignIn() {
     setError(null);

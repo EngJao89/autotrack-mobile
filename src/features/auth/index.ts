@@ -7,6 +7,13 @@
 export { AuthGate } from './AuthGate';
 export { AuthProvider, useAuth, type AuthStatus } from './AuthProvider';
 export { useGoogleSignIn } from './hooks/useGoogleSignIn';
+export {
+  AccountDeletionError,
+  DELETE_CONFIRMATION_WORD,
+  isDeleteConfirmationValid,
+  type AccountDeletionErrorCode,
+  type SignInMethod,
+} from './lib/accountDeletion';
 export { mapFirebaseError } from './mapFirebaseError';
 export {
   emailPasswordSchema,
