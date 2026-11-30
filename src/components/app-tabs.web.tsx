@@ -33,6 +33,9 @@ export default function AppTabs() {
           <TabTrigger name="design-system" href="/design-system" asChild>
             <TabButton>UI Kit</TabButton>
           </TabTrigger>
+          <TabTrigger name="profile" href="/profile" asChild>
+            <TabButton>Perfil</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>

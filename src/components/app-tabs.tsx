@@ -12,6 +12,7 @@ export default function AppTabs() {
   const vehicles = getTabIcon('vehicles');
   const maintenances = getTabIcon('maintenances');
   const designSystem = getTabIcon('design-system');
+  const profile = getTabIcon('profile');
 
   return (
     <NativeTabs
@@ -37,6 +38,11 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="design-system">
         <NativeTabs.Trigger.Label>{designSystem.label}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={designSystem.sf} md={designSystem.md} />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="profile">
+        <NativeTabs.Trigger.Label>{profile.label}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={profile.sf} md={profile.md} />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

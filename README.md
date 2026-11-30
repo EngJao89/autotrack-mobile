@@ -221,6 +221,7 @@ Política: timeout configurável; 401 com no máximo uma renovação de token; l
 | ✅ ATP-36 | Login/cadastro UX + recuperação de senha Firebase |
 | ✅ ATP-40 | Cliente Axios compartilhado + API Render (`docs/api-client.md`) |
 | ✅ ATP-39 | Dashboard Home + kanban de reparos (`docs/maintenance-dashboard.md`) |
+| ✅ ATP-50 | Tela de perfil do usuário na aba Perfil (`docs/profile.md`) |
 | ✅ ATP-48 | Detalhes completos da manutenção no bottom sheet |
 | ✅ ATP-47 | Valor do serviço no cadastro de novos reparos |
 | ✅ ATP-38 | Orçamento de reparo vinculado ao veículo (`src/features/estimates/`) |
