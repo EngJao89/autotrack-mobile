@@ -3,6 +3,12 @@
  * Manual until OpenAPI codegen (ATP-12); do not invent fields beyond the contract.
  */
 
+export type UserDocumentType = 'CPF' | 'CNPJ';
+
+/**
+ * User returned by bootstrap and by mutations (`POST/PUT/PATCH /v1/users`) — `UserResponseDto`.
+ * `document` and `cnh` are digits only; `phone` is E.164 (e.g. `+5511999999999`).
+ */
 export type ApiUser = {
   id: string;
   firebaseUid: string | null;
@@ -10,11 +16,17 @@ export type ApiUser = {
   name: string | null;
   cnh: string | null;
   document: string | null;
-  documentType: 'CPF' | 'CNPJ' | string | null;
+  documentType: UserDocumentType | string | null;
   phone: string | null;
   createdAt: string;
   updatedAt: string;
 };
+
+/**
+ * Profile returned by `GET /v1/users/me` and `GET /v1/users/:id` — `UserProfileResponseDto` (ATP-49).
+ * Never carries `firebaseUid`, hashes or tokens; `document` and `cnh` come in full, owner only.
+ */
+export type UserProfile = Omit<ApiUser, 'firebaseUid'>;
 
 export type BootstrapResponse = {
   created: boolean;
@@ -106,11 +118,16 @@ export type ListMaintenancesQuery = {
   endDate?: string;
 };
 
+/**
+ * Body of `PATCH /v1/users/:id` (ATP-49): only the fields sent are changed and an explicit `null`
+ * clears a field. E-mail, id, `firebaseUid` and timestamps are immutable and must not be sent.
+ * Normalization (digits for document/CNH, E.164 phone) and validation happen on the server.
+ */
 export type UpdateUserInput = {
   name?: string | null;
   cnh?: string | null;
   document?: string | null;
-  documentType?: 'CPF' | 'CNPJ' | null;
+  documentType?: UserDocumentType | null;
   phone?: string | null;
 };
 

@@ -23,6 +23,15 @@ Nova aba **Perfil** na navegação principal (última posição, sem alterar as 
 - Respostas atrasadas são descartadas pelo `profileRequestId` da store.
 - Modo mock (`EXPO_PUBLIC_API_MOCK=true`) exibe o badge **Mock API** e um aviso: não é integração real.
 
+## Contrato da API (ATP-49)
+
+Parte Mobile da [Disponibilizar perfil do usuário autenticado na API para o Mobile](https://app.notion.com/p/Disponibilizar-perfil-do-usu-rio-autenticado-na-API-para-o-Mobile-427e535b5fd681a7bc9de57f876fe532). Detalhes do contrato em [api-client.md](./api-client.md#perfil-do-usuário-atp-49).
+
+- Perfil lido de `GET /v1/users/me`, tipado como `UserProfile` (sem `firebaseUid`).
+- A tela formata os dados do contrato antes de exibir: documento (`529.982.247-25`) e telefone (`+55 (11) 99999-9999`); documento e CNH continuam mascarados por padrão.
+- `ApiError.fieldErrors` expõe os erros por campo do `PATCH` para a atividade de edição.
+- Lacunas registradas para outras atividades: edição do perfil, foto de perfil e política de exclusão de conta.
+
 ## Arquivos
 
 | Caminho | Papel |
@@ -31,7 +40,8 @@ Nova aba **Perfil** na navegação principal (última posição, sem alterar as 
 | `src/features/profile/screens/ProfileScreen.tsx` | Tela e estados |
 | `src/features/profile/components/ProfileHeader.tsx` | Avatar, nome e e-mail |
 | `src/features/profile/components/ProfileFieldRow.tsx` | Linha label/valor |
-| `src/features/profile/lib/format.ts` | Fallback, máscara, rótulo do documento (puro, testável) |
+| `src/features/profile/lib/format.ts` | Fallback, formatação de documento/telefone, máscara, rótulo do documento (puro, testável) |
+| `src/services/api/users.ts` / `types.ts` / `errors.ts` | Cliente de usuários, `UserProfile` e `fieldErrors` (ATP-49) |
 | `src/features/profile/lib/format.test.ts` | Testes unitários (`npm test`) |
 | `src/components/navigation/tabIcons.ts` | Ícone da aba Perfil (`person.crop.circle` / `account_circle`) |
 | `src/components/app-tabs.tsx` / `app-tabs.web.tsx` | Trigger da aba Perfil |

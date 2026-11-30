@@ -7,7 +7,14 @@ import { useAppTheme } from '@/theme';
 
 import { ProfileFieldRow } from '../components/ProfileFieldRow';
 import { ProfileHeader } from '../components/ProfileHeader';
-import { displayOrFallback, documentLabel, maskSensitive, PROFILE_FALLBACK } from '../lib/format';
+import {
+  displayOrFallback,
+  documentLabel,
+  formatDocument,
+  formatPhone,
+  maskSensitive,
+  PROFILE_FALLBACK,
+} from '../lib/format';
 
 /**
  * Profile tab (ATP-50).
@@ -62,7 +69,9 @@ export function ProfileScreen() {
     );
   }
 
-  const maskedDocument = maskSensitive(profile.document);
+  // The API returns document/CNH as digits and phone as E.164 (ATP-49): format, then mask.
+  const formattedDocument = formatDocument(profile.document);
+  const maskedDocument = maskSensitive(formattedDocument);
   const maskedCnh = maskSensitive(profile.cnh);
 
   return (
@@ -88,7 +97,7 @@ export function ProfileScreen() {
 
             <ProfileFieldRow
               label="Telefone"
-              value={displayOrFallback(profile.phone)}
+              value={displayOrFallback(formatPhone(profile.phone))}
               testID="field-phone"
             />
 
@@ -96,7 +105,7 @@ export function ProfileScreen() {
               label={documentLabel(profile.documentType)}
               value={
                 revealSensitive
-                  ? displayOrFallback(profile.document)
+                  ? displayOrFallback(formattedDocument)
                   : (maskedDocument ?? PROFILE_FALLBACK)
               }
               testID="field-document"
