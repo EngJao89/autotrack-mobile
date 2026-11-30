@@ -21,7 +21,7 @@ import {
  * Profile tab (ATP-50).
  * Data comes from the session slice (`useAuth().profile`), loaded from the API through the shared
  * Axios client and cleared on logout / identity switch. Manual refresh uses `refreshProfile`.
- * Account management (privacy, deletion) lives in `ManageAccountScreen` (ATP-53); edit is a later activity.
+ * Editing lives in `EditProfileScreen` (ATP-51); account management (privacy, deletion) in `ManageAccountScreen` (ATP-53).
  */
 export function ProfileScreen() {
   const theme = useAppTheme();
@@ -143,7 +143,12 @@ export function ProfileScreen() {
               loading={refreshing}
               disabled={refreshing}
             />
-            <Button label="Editar perfil (em breve)" variant="secondary" disabled />
+            <Button
+              label="Editar perfil"
+              variant="secondary"
+              onPress={() => router.push('/profile/edit')}
+              testID="open-edit-profile"
+            />
             <Button
               label="Gerenciar conta"
               variant="secondary"

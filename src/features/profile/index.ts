@@ -22,6 +22,7 @@ export {
   PRIVACY_TEXT_REVIEWED,
   type PrivacyItem,
 } from './lib/privacyContent';
+export { EditProfileScreen } from './screens/EditProfileScreen';
 export { ManageAccountScreen } from './screens/ManageAccountScreen';
 export { PrivacyScreen } from './screens/PrivacyScreen';
 export { ProfileScreen } from './screens/ProfileScreen';

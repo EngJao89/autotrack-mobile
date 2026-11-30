@@ -28,6 +28,8 @@ type SessionClientState = {
   setProfileReady: (requestId: number, identityKey: string, profile: User, isMock: boolean) => void;
   setProfileError: (requestId: number, identityKey: string, message: string) => void;
   invalidateProfile: () => void;
+  /** Merges fields returned by a successful profile mutation into the cached profile (ATP-51). */
+  applyProfileUpdate: (identityKey: string, changes: Partial<User>) => void;
   setSelectedVehicleId: (vehicleId: string | null) => void;
   clearSessionClientState: () => void;
 };
@@ -40,6 +42,7 @@ function createIdleSlice(
   | 'setProfileReady'
   | 'setProfileError'
   | 'invalidateProfile'
+  | 'applyProfileUpdate'
   | 'setSelectedVehicleId'
   | 'clearSessionClientState'
 > {
@@ -113,6 +116,15 @@ export const useSessionStore = create<SessionClientState>((set, get) => ({
       profileError: null,
       profileRequestId: profileRequestId + 1,
     });
+  },
+
+  applyProfileUpdate: (identityKey, changes) => {
+    const state = get();
+    // Only the profile of the current identity, and only when it is loaded. Otherwise ignore.
+    if (state.identityKey !== identityKey || !state.profile) {
+      return;
+    }
+    set({ profile: { ...state.profile, ...changes } });
   },
 
   setSelectedVehicleId: (vehicleId) => set({ selectedVehicleId: vehicleId }),
