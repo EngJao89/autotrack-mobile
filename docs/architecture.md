@@ -110,9 +110,10 @@ export default LoginScreen;
 
 ## Limites futuros (sem implementação)
 
-### Perfil (`features/profile` — planejado)
+### Perfil (`features/profile` — ATP-50, leitura)
 
-- Ler/editar dados cadastrais (`name`, `cnh`, `document`, …)
+- Leitura dos dados cadastrais na aba Perfil; edição (`name`, `cnh`, `document`, …) segue planejada
+- Docs: [profile.md](./profile.md)
 - **Não** gerencia senha, tokens ou Firebase Auth
 - Consome `useAuth()` / `User` via API pública de auth ou DTOs próprios mapeados na borda
 

@@ -31,6 +31,13 @@ export const TAB_ICON_MAP = [
     // Material palette has no separate filled token in the Expo set; tint handles selection.
     md: { default: 'palette', selected: 'palette' },
   },
+  {
+    route: 'profile',
+    label: 'Perfil',
+    sf: { default: 'person.crop.circle', selected: 'person.crop.circle.fill' },
+    // Material has no distinct filled account glyph in the Expo set; tint handles selection.
+    md: { default: 'account_circle', selected: 'account_circle' },
+  },
 ] as const;
 
 export type TabRouteName = (typeof TAB_ICON_MAP)[number]['route'];
