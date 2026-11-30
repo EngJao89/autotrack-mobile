@@ -3,7 +3,7 @@
  * Features import from here or from `@/services/api/<module>` — screens must not create Axios clients.
  */
 
-export { ApiError, isAbortError, messageFromApiBody } from './errors';
+export { ApiError, isAbortError, messageFromApiBody, type ApiFieldError } from './errors';
 export {
   apiRequest,
   cancelPendingApiRequests,
@@ -52,5 +52,7 @@ export type {
   UpdateRepairEstimateInput,
   UpdateUserInput,
   UpdateVehicleInput,
+  UserDocumentType,
+  UserProfile,
   Vehicle,
 } from './types';

@@ -9,6 +9,8 @@ export {
   avatarSource,
   displayOrFallback,
   documentLabel,
+  formatDocument,
+  formatPhone,
   maskSensitive,
   PROFILE_FALLBACK,
 } from './lib/format';

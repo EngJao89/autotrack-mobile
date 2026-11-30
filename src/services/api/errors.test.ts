@@ -16,6 +16,39 @@ describe('ApiError', () => {
     assert.equal(error.code, 'NOT_FOUND');
     assert.equal(error.requestId, 'req-1');
     assert.equal(error.aborted, false);
+    assert.deepEqual(error.fieldErrors, []);
+  });
+
+  it('exposes field-level validation errors from the API body (ATP-49)', () => {
+    const error = new ApiError('Request validation failed', 400, {
+      statusCode: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Request validation failed',
+      errors: [
+        { field: 'phone', messages: ['phone must be a valid E.164 number'] },
+        { field: 'name', messages: ['name must be longer than or equal to 2 characters'] },
+      ],
+      requestId: 'req-2',
+    });
+
+    assert.equal(error.code, 'VALIDATION_ERROR');
+    assert.deepEqual(error.fieldErrors, [
+      { field: 'phone', messages: ['phone must be a valid E.164 number'] },
+      { field: 'name', messages: ['name must be longer than or equal to 2 characters'] },
+    ]);
+  });
+
+  it('ignores malformed field errors', () => {
+    const error = new ApiError('bad', 400, {
+      errors: [
+        null,
+        { field: 1, messages: [] },
+        { field: 'x' },
+        { field: 'ok', messages: ['m', 2] },
+      ],
+    });
+
+    assert.deepEqual(error.fieldErrors, [{ field: 'ok', messages: ['m'] }]);
   });
 });
 

@@ -14,6 +14,8 @@ e este projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Added
 
+- Tela de perfil do usuário na aba **Perfil**: avatar de iniciais, dados pessoais com documento/CNH mascarados, estados de loading/erro/indisponível e atualização manual (`ATP-50`)
+- Contrato de perfil da API no cliente: tipo `UserProfile` (sem `firebaseUid`), `ApiError.fieldErrors` para erros de validação por campo, formatação de documento/telefone e docs (`ATP-49`)
 - Tab **Manutenções** no lugar de Explore: histórico virtualizado de cards (`status=DONE`), pull-to-refresh e estados loading/vazio/erro (`ATP-46`)
 - Campo opcional “Valor do serviço” (BRL → `costCents`) no cadastro de novos reparos, com validação e consulta no card/detalhe (`ATP-47`)
 - Bottom sheet de manutenção com detalhes de negócio completos (resumo, veículo, serviço, datas/valores) e mapeamento de campos (`ATP-48`)

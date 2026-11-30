@@ -2,7 +2,7 @@ import type { User as FirebaseUser } from 'firebase/auth';
 
 import { env } from '@/config/env';
 import { ApiError, apiRequest } from '@/services/api/client';
-import type { ApiUser, BootstrapResponse } from '@/services/api/types';
+import type { ApiUser, BootstrapResponse, UserProfile } from '@/services/api/types';
 
 import type { User } from '../types/user';
 
@@ -25,7 +25,8 @@ export async function bootstrapUserProfile(
     return mapApiUserToProfile(response.user, firebaseUser);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 405)) {
-      const me = await apiRequest<ApiUser>('/v1/users/me', { method: 'GET', idToken });
+      // `GET /users/me` returns `UserProfile` (no firebaseUid since ATP-49).
+      const me = await apiRequest<UserProfile>('/v1/users/me', { method: 'GET', idToken });
       return mapApiUserToProfile(me, firebaseUser);
     }
 
@@ -37,7 +38,14 @@ export async function bootstrapUserProfile(
   }
 }
 
-function mapApiUserToProfile(apiUser: ApiUser, firebaseUser: FirebaseUser): User {
+/**
+ * Accepts bootstrap/mutation users (`ApiUser`, with `firebaseUid`) and `UserProfile` (without it).
+ * Identity always falls back to the signed-in Firebase user, never to a value from `/users/me`.
+ */
+function mapApiUserToProfile(
+  apiUser: UserProfile & Partial<Pick<ApiUser, 'firebaseUid'>>,
+  firebaseUser: FirebaseUser
+): User {
   return {
     id: apiUser.id,
     firebaseUid: apiUser.firebaseUid ?? firebaseUser.uid,

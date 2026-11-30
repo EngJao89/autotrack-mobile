@@ -5,9 +5,51 @@ import {
   avatarSource,
   displayOrFallback,
   documentLabel,
+  formatDocument,
+  formatPhone,
   maskSensitive,
   PROFILE_FALLBACK,
 } from './format';
+
+describe('formatDocument (ATP-49 contract: digits only)', () => {
+  it('formats an 11-digit CPF', () => {
+    assert.equal(formatDocument('52998224725'), '529.982.247-25');
+  });
+
+  it('formats a 14-digit CNPJ', () => {
+    assert.equal(formatDocument('11222333000181'), '11.222.333/0001-81');
+  });
+
+  it('is idempotent for already formatted values', () => {
+    assert.equal(formatDocument('529.982.247-25'), '529.982.247-25');
+  });
+
+  it('returns unknown shapes as received and null when missing', () => {
+    assert.equal(formatDocument('12345'), '12345');
+    assert.equal(formatDocument(null), null);
+    assert.equal(formatDocument('  '), null);
+  });
+
+  it('keeps the mask readable after formatting', () => {
+    assert.equal(maskSensitive(formatDocument('52998224725')), '•••.•••.•••-25');
+  });
+});
+
+describe('formatPhone (ATP-49 contract: E.164)', () => {
+  it('formats a Brazilian mobile number', () => {
+    assert.equal(formatPhone('+5511999999999'), '+55 (11) 99999-9999');
+  });
+
+  it('formats a Brazilian landline number', () => {
+    assert.equal(formatPhone('+551133334444'), '+55 (11) 3333-4444');
+  });
+
+  it('returns other shapes as received and null when missing', () => {
+    assert.equal(formatPhone('+14155552671'), '+14155552671');
+    assert.equal(formatPhone(null), null);
+    assert.equal(formatPhone(''), null);
+  });
+});
 
 describe('displayOrFallback (ATP-50)', () => {
   it('returns the fallback for null, undefined and blank values', () => {

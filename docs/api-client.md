@@ -38,7 +38,7 @@ Falha HTTP **não** encerra a sessão Firebase automaticamente.
 | `client.ts` | Instância Axios, `apiRequest`, cancelamento, 401 refresh |
 | `errors.ts` | `ApiError` + helpers |
 | `health.ts` | `GET /v1/health` |
-| `users.ts` | `GET /v1/users/me`, `PATCH /v1/users/:id` |
+| `users.ts` | `GET /v1/users/me` (`UserProfile`), `PATCH /v1/users/:id` — contrato em [Perfil do usuário](#perfil-do-usuário-atp-49) |
 | `vehicles.ts` | CRUD `/v1/vehicles` |
 | `maintenances.ts` | CRUD manutenções conforme OpenAPI |
 | `estimates.ts` | CRUD orçamentos de reparo (ATP-38) |
@@ -46,9 +46,26 @@ Falha HTTP **não** encerra a sessão Firebase automaticamente.
 
 Telas **não** devem criar clientes Axios próprios.
 
+## Perfil do usuário (ATP-49)
+
+Contrato da `autotrack-api` consumido pelo Mobile (fonte: Swagger/`docs/api-mobile-boundary.md` da API).
+
+| Operação | Rota | Resposta | Erros |
+| --- | --- | --- | --- |
+| Ler perfil | `GET /v1/users/me` (Bearer) | `UserProfile` | `401`; `404` sem bootstrap |
+| Ler por id | `GET /v1/users/:id` | `UserProfile` (só o próprio) | `401`; `403` outro id; `404` |
+| Atualizar parcial | `PATCH /v1/users/:id` | `ApiUser` | `400` `VALIDATION_ERROR`; `401`; `403`; `404`; `409` |
+
+- **Rota do perfil autenticado:** o Mobile usa `GET /v1/users/me`. Não há rota nova nem presunção de rota.
+- **`UserProfile` não tem `firebaseUid`.** A identidade do Mobile vem sempre do Firebase (`firebaseUser.uid`), nunca do corpo de `/users/me`. O bootstrap e as mutações (`ApiUser`) ainda trazem o campo.
+- **LGPD:** `document` e `cnh` chegam completos, só para o dono. O mascaramento é feito na UI (`features/profile`), que não loga nem persiste esses dados.
+- **Formato dos dados:** `document` e `cnh` só com dígitos; `phone` em E.164 (`+5511999999999`); `documentType` `CPF` | `CNPJ`.
+- **PATCH:** só os campos enviados mudam e `null` limpa o campo. E-mail, `id`, `firebaseUid` e datas são imutáveis e não são enviados. Normalização e validação ficam no servidor.
+
 ## Erros
 
-`ApiError`: `status`, `code`, `requestId`, `body`, `aborted`.  
+`ApiError`: `status`, `code`, `requestId`, `body`, `aborted`, `fieldErrors`.  
+Corpo de erro da API: `{ statusCode, code, message, errors?: [{ field, messages[] }], requestId }`; `fieldErrors` expõe o `errors[]` (`VALIDATION_ERROR`, `400`) para a UI mostrar a mensagem por campo.  
 Cancelamento esperado (`AbortSignal`) → `aborted: true` — UI não deve tratar como falha.
 
 ## Testes

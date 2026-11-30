@@ -3,12 +3,20 @@
  * Shape aligns with autotrack-api HttpErrorResponseDto when body is present.
  */
 
+/** Per-field validation error (`errors[]` in the API error body, e.g. `VALIDATION_ERROR` 400). */
+export type ApiFieldError = {
+  field: string;
+  messages: string[];
+};
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string | null;
   readonly requestId: string | null;
   readonly body: unknown;
   readonly aborted: boolean;
+  /** Field-level validation errors; empty when the body carries none. */
+  readonly fieldErrors: ApiFieldError[];
 
   constructor(
     message: string,
@@ -23,7 +31,30 @@ export class ApiError extends Error {
     this.code = options?.code ?? extractCode(body);
     this.requestId = options?.requestId ?? extractRequestId(body);
     this.aborted = options?.aborted ?? false;
+    this.fieldErrors = extractFieldErrors(body);
   }
+}
+
+function extractFieldErrors(body: unknown): ApiFieldError[] {
+  if (typeof body !== 'object' || body === null || !('errors' in body)) {
+    return [];
+  }
+  const errors = (body as { errors: unknown }).errors;
+  if (!Array.isArray(errors)) {
+    return [];
+  }
+
+  const result: ApiFieldError[] = [];
+  for (const item of errors) {
+    if (typeof item !== 'object' || item === null) continue;
+    const { field, messages } = item as { field?: unknown; messages?: unknown };
+    if (typeof field !== 'string' || !Array.isArray(messages)) continue;
+    result.push({
+      field,
+      messages: messages.filter((message): message is string => typeof message === 'string'),
+    });
+  }
+  return result;
 }
 
 function extractCode(body: unknown): string | null {
