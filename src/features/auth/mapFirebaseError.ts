@@ -34,6 +34,10 @@ export function mapFirebaseError(error: unknown): string {
       return 'Autenticação Firebase não configurada neste projeto. Em Authentication → Sign-in method, ative E-mail/senha (e Google, se for usar) e salve. Depois reinicie o Expo.';
     case 'auth/user-disabled':
       return 'Esta conta foi desabilitada.';
+    case 'auth/requires-recent-login':
+      return 'Por segurança, confirme sua identidade novamente para continuar.';
+    case 'auth/user-mismatch':
+      return 'A conta confirmada não é a mesma da sessão atual.';
     case 'auth/missing-email':
       return 'Informe um e-mail para continuar.';
     case 'auth/invalid-action-code':

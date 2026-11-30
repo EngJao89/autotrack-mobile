@@ -1,6 +1,9 @@
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
+  EmailAuthProvider,
   GoogleAuthProvider,
+  reauthenticateWithCredential,
   sendPasswordResetEmail,
   signInWithCredential,
   signInWithEmailAndPassword,
@@ -13,6 +16,7 @@ import { Platform } from 'react-native';
 import { getFirebaseSetupMessage, isFirebaseConfigured, isGoogleConfigured } from '@/config/env';
 import { getFirebaseAuth } from '@/services/firebase';
 
+import { isRecentSignIn, resolveSignInMethod, type SignInMethod } from '../lib/accountDeletion';
 import { mapFirebaseError } from '../mapFirebaseError';
 
 export type AuthCredentials = {
@@ -109,6 +113,53 @@ export async function signInWithGoogleIdToken(idToken: string): Promise<UserCred
     const credential = GoogleAuthProvider.credential(idToken);
     return signInWithCredential(getFirebaseAuth(), credential);
   });
+}
+
+/** Provider used to re-authenticate the current user (account deletion, ATP-53). */
+export function getCurrentSignInMethod(user: FirebaseUser | null): SignInMethod {
+  return resolveSignInMethod(user?.providerData.map((info) => info.providerId) ?? []);
+}
+
+/**
+ * Whether Firebase will still accept a sensitive operation without re-authentication.
+ * Forces a token refresh so `auth_time` reflects the latest (re)authentication.
+ */
+export async function hasRecentSignIn(user: FirebaseUser): Promise<boolean> {
+  try {
+    const result = await user.getIdTokenResult(true);
+    const authTimeMs = Date.parse(result.authTime);
+    return isRecentSignIn(Number.isNaN(authTimeMs) ? null : authTimeMs, Date.now());
+  } catch {
+    return false;
+  }
+}
+
+/** Re-authenticates with the current password. The password only goes to the Firebase SDK. */
+export async function reauthenticateWithPassword(user: FirebaseUser, password: string) {
+  assertFirebaseReady();
+  if (!user.email) {
+    throw new Error('Conta sem e-mail: não é possível confirmar a senha.');
+  }
+  const credential = EmailAuthProvider.credential(user.email, password);
+  return withMappedFirebaseError(() => reauthenticateWithCredential(user, credential));
+}
+
+/** Re-authenticates with a fresh Google OAuth `id_token` (same account only). */
+export async function reauthenticateWithGoogleIdToken(user: FirebaseUser, idToken: string) {
+  assertFirebaseReady();
+  if (!isGoogleConfigured()) {
+    throw new Error(
+      'Google Sign-In não configurado. Defina EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID no .env.'
+    );
+  }
+  const credential = GoogleAuthProvider.credential(idToken);
+  return withMappedFirebaseError(() => reauthenticateWithCredential(user, credential));
+}
+
+/** Removes the Firebase identity. Raw Firebase errors are kept so callers can inspect the code. */
+export async function deleteFirebaseIdentity(user: FirebaseUser): Promise<void> {
+  assertFirebaseReady();
+  await deleteUser(user);
 }
 
 export function getGooglePlatformHint(): string {

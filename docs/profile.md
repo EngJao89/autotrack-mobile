@@ -12,7 +12,7 @@ Nova aba **Perfil** na navegação principal (última posição, sem alterar as 
 - Documento e CNH **mascarados por padrão** (ex.: `•••.•••.•••-09`); botão para mostrar/ocultar na própria tela.
 - Estados: loading, erro com **Tentar novamente** e **Perfil indisponível**.
 - Atualização manual: botão **Atualizar perfil**.
-- Pontos de entrada: **Sair** (funcional, limpa dados da sessão); **Editar perfil** e **Gerenciar conta** aparecem desabilitados, como "em breve", para as atividades seguintes.
+- Pontos de entrada: **Sair** (funcional, limpa dados da sessão); **Gerenciar conta** abre as telas de privacidade e exclusão de conta ([account-management.md](./account-management.md), ATP-53); **Editar perfil** aparece desabilitado, como "em breve", para a atividade seguinte.
 
 ## Dados e cache
 
@@ -36,7 +36,7 @@ Parte Mobile da [Disponibilizar perfil do usuário autenticado na API para o Mob
 
 | Caminho | Papel |
 | --- | --- |
-| `src/app/(tabs)/profile.tsx` | Rota da aba (re-exporta `ProfileScreen`) |
+| `src/app/(tabs)/profile/index.tsx` | Rota da aba (re-exporta `ProfileScreen`); `account` e `privacy` são rotas irmãs (ATP-53) |
 | `src/features/profile/screens/ProfileScreen.tsx` | Tela e estados |
 | `src/features/profile/components/ProfileHeader.tsx` | Avatar, nome e e-mail |
 | `src/features/profile/components/ProfileFieldRow.tsx` | Linha label/valor |
@@ -49,5 +49,4 @@ Parte Mobile da [Disponibilizar perfil do usuário autenticado na API para o Mob
 ## Fora de escopo
 
 - Edição de dados (`PATCH /v1/users/:id`) — atividade própria.
-- Gerenciamento de conta (exclusão, privacidade) — atividade própria.
 - Foto de perfil — o avatar é provisório, até a atividade de foto.

@@ -10,13 +10,24 @@ import {
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
 
 import { getFirebaseSetupMessage, isFirebaseConfigured } from '@/config/env';
-import { cancelPendingApiRequests } from '@/services/api/client';
+import { ApiError, cancelPendingApiRequests } from '@/services/api/client';
+import { deleteCurrentUser } from '@/services/api/users';
 import { getFirebaseAuth } from '@/services/firebase';
 
+import {
+  AccountDeletionError,
+  isRequiresRecentLoginError,
+  type SignInMethod,
+} from './lib/accountDeletion';
 import { mapFirebaseError } from './mapFirebaseError';
 import { bootstrapUserProfile } from './services/bootstrapProfile';
 import {
+  deleteFirebaseIdentity,
+  getCurrentSignInMethod,
   getIdToken,
+  hasRecentSignIn as checkRecentSignIn,
+  reauthenticateWithGoogleIdToken,
+  reauthenticateWithPassword,
   registerWithEmail,
   signInWithEmail,
   signInWithGoogleIdToken,
@@ -40,11 +51,22 @@ type AuthContextValue = {
   profileError: string | null;
   isMockProfile: boolean;
   selectedVehicleId: string | null;
+  /** Provider that re-authenticates the current user (account deletion). */
+  signInMethod: SignInMethod;
   signIn: (credentials: AuthCredentials) => Promise<void>;
   register: (credentials: AuthCredentials) => Promise<void>;
   signInWithGoogleToken: (idToken: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  /** `true` when Firebase still accepts account deletion without re-authentication. */
+  hasRecentSignIn: () => Promise<boolean>;
+  reauthenticateWithPassword: (password: string) => Promise<void>;
+  reauthenticateWithGoogleToken: (idToken: string) => Promise<void>;
+  /**
+   * Deletes the account: API data first, then the Firebase identity (ATP-53).
+   * Throws `AccountDeletionError`; on success the session is cleared and the gate shows login.
+   */
+  deleteAccount: () => Promise<void>;
   getAccessToken: (forceRefresh?: boolean) => Promise<string | null>;
   clearError: () => void;
 };
@@ -200,6 +222,95 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await loadSessionProfile(firebaseUser);
   }, [firebaseUser]);
 
+  const hasRecentSignIn = useCallback(async () => {
+    if (!firebaseUser) return false;
+    return checkRecentSignIn(firebaseUser);
+  }, [firebaseUser]);
+
+  const reauthenticateWithPasswordAction = useCallback(
+    async (password: string) => {
+      if (!firebaseUser) {
+        throw new Error('Sessão encerrada. Entre novamente.');
+      }
+      await reauthenticateWithPassword(firebaseUser, password);
+    },
+    [firebaseUser]
+  );
+
+  const reauthenticateWithGoogleToken = useCallback(
+    async (idToken: string) => {
+      if (!firebaseUser) {
+        throw new Error('Sessão encerrada. Entre novamente.');
+      }
+      await reauthenticateWithGoogleIdToken(firebaseUser, idToken);
+    },
+    [firebaseUser]
+  );
+
+  const deleteAccount = useCallback(async () => {
+    setError(null);
+
+    const user = isFirebaseConfigured() ? getFirebaseAuth().currentUser : null;
+    if (!user) {
+      throw new AccountDeletionError('NO_SESSION', 'Sessão encerrada. Entre novamente.');
+    }
+
+    // 1. Recent sign-in first: Firebase would refuse step 3 after the API data was already gone.
+    if (!(await checkRecentSignIn(user))) {
+      throw new AccountDeletionError(
+        'REAUTH_REQUIRED',
+        'Por segurança, confirme sua identidade novamente para excluir a conta.'
+      );
+    }
+
+    // 2. API data (physical delete + cascade). 404 means it was already deleted (retry-safe).
+    const { profile: currentProfile, isMockProfile: isMock } = useSessionStore.getState();
+    if (!isMock) {
+      if (!currentProfile) {
+        throw new AccountDeletionError(
+          'PROFILE_UNAVAILABLE',
+          'Não foi possível carregar seu perfil. Atualize o perfil e tente novamente.'
+        );
+      }
+      try {
+        await deleteCurrentUser(currentProfile.id);
+      } catch (err) {
+        if (!(err instanceof ApiError && err.status === 404)) {
+          throw new AccountDeletionError(
+            'API_FAILED',
+            err instanceof Error
+              ? err.message
+              : 'Não foi possível excluir seus dados. Nada foi alterado.'
+          );
+        }
+      }
+    }
+
+    // 3. Firebase identity. From here on the API data is gone: a failure is a partial failure.
+    try {
+      await deleteFirebaseIdentity(user);
+    } catch (err) {
+      if (isRequiresRecentLoginError(err)) {
+        throw new AccountDeletionError(
+          'REAUTH_REQUIRED',
+          'Seus dados foram excluídos, mas é preciso confirmar sua identidade para remover o acesso.',
+          true
+        );
+      }
+      throw new AccountDeletionError(
+        'FIREBASE_FAILED',
+        `Seus dados foram excluídos, mas não foi possível remover o acesso: ${mapFirebaseError(err)}`,
+        true
+      );
+    }
+
+    // Success: no residual data, no usable token (the Firebase user no longer exists).
+    cancelPendingApiRequests();
+    useSessionStore.getState().clearSessionClientState();
+    setFirebaseUser(null);
+    setStatus('unauthenticated');
+  }, []);
+
   const getAccessToken = useCallback(
     async (forceRefresh = false) => {
       if (!firebaseUser) return null;
@@ -218,11 +329,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileError,
       isMockProfile,
       selectedVehicleId,
+      signInMethod: getCurrentSignInMethod(firebaseUser),
       signIn,
       register,
       signInWithGoogleToken,
       signOut,
       refreshProfile,
+      hasRecentSignIn,
+      reauthenticateWithPassword: reauthenticateWithPasswordAction,
+      reauthenticateWithGoogleToken,
+      deleteAccount,
       getAccessToken,
       clearError: () => setError(null),
     }),
@@ -240,6 +356,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogleToken,
       signOut,
       refreshProfile,
+      hasRecentSignIn,
+      reauthenticateWithPasswordAction,
+      reauthenticateWithGoogleToken,
+      deleteAccount,
       getAccessToken,
     ]
   );

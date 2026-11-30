@@ -13,7 +13,7 @@ export {
 } from './client';
 export { getCurrentIdToken } from './token';
 export { getApiHealth } from './health';
-export { getCurrentUser, updateCurrentUser } from './users';
+export { deleteCurrentUser, getCurrentUser, updateCurrentUser } from './users';
 export { createVehicle, deleteVehicle, getVehicle, listVehicles, updateVehicle } from './vehicles';
 export {
   createVehicleMaintenance,

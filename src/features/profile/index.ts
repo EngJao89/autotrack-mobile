@@ -14,4 +14,14 @@ export {
   maskSensitive,
   PROFILE_FALLBACK,
 } from './lib/format';
+export { DeleteAccountFlow } from './components/DeleteAccountFlow';
+export {
+  DELETION_CONSEQUENCES,
+  DELETION_POLICY_TEXT,
+  PRIVACY_ITEMS,
+  PRIVACY_TEXT_REVIEWED,
+  type PrivacyItem,
+} from './lib/privacyContent';
+export { ManageAccountScreen } from './screens/ManageAccountScreen';
+export { PrivacyScreen } from './screens/PrivacyScreen';
 export { ProfileScreen } from './screens/ProfileScreen';
