@@ -116,4 +116,31 @@ describe('sessionStore', () => {
     store.setProfileReady(requestId, 'uid-a', mockUser('uid-a'), true);
     assert.equal(useSessionStore.getState().profile, null);
   });
+
+  it('applyProfileUpdate merges changes into the loaded profile without a reload', () => {
+    const store = useSessionStore.getState();
+    const requestId = store.beginProfileLoad('uid-a');
+    store.setProfileReady(requestId, 'uid-a', mockUser('uid-a'), false);
+    const before = useSessionStore.getState().profileRequestId;
+
+    store.applyProfileUpdate('uid-a', { name: 'Novo Nome', phone: '+5511999999999' });
+
+    const state = useSessionStore.getState();
+    assert.equal(state.profile?.name, 'Novo Nome');
+    assert.equal(state.profile?.phone, '+5511999999999');
+    assert.equal(state.profile?.email, 'uid-a@example.com');
+    assert.equal(state.profileStatus, 'ready');
+    assert.equal(state.profileRequestId, before);
+  });
+
+  it('applyProfileUpdate ignores changes for another identity or without a profile', () => {
+    const store = useSessionStore.getState();
+    store.applyProfileUpdate('uid-a', { name: 'Ninguém' });
+    assert.equal(useSessionStore.getState().profile, null);
+
+    const requestId = store.beginProfileLoad('uid-a');
+    store.setProfileReady(requestId, 'uid-a', mockUser('uid-a'), false);
+    store.applyProfileUpdate('uid-b', { name: 'Outro usuário' });
+    assert.equal(useSessionStore.getState().profile?.name, 'User uid-a');
+  });
 });
