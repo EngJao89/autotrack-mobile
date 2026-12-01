@@ -12,6 +12,8 @@ export type User = {
   document: string | null;
   documentType: string | null;
   phone: string | null;
+  /** Profile photo URL (ATP-52). Optional until the API returns it; `null`/absent shows initials. */
+  avatarUrl?: string | null;
   createdAt: string;
   updatedAt: string;
   vehicles: unknown[];
@@ -24,4 +26,5 @@ export type UserProfileUpdate = {
   document?: string | null;
   documentType?: string | null;
   phone?: string | null;
+  avatarUrl?: string | null;
 };

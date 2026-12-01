@@ -26,6 +26,14 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "O AutoTrack acessa suas fotos para você escolher a foto de perfil.",
+          "cameraPermission": "O AutoTrack acessa a câmera para você tirar a foto de perfil.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
