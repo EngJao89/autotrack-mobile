@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 
 import { Badge, Button, Card, Loading, Screen, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
@@ -8,6 +8,7 @@ import { useAppTheme } from '@/theme';
 
 import { ProfileFieldRow } from '../components/ProfileFieldRow';
 import { ProfileHeader } from '../components/ProfileHeader';
+import { useProfileAvatar, type AvatarPhase } from '../hooks/useProfileAvatar';
 import {
   displayOrFallback,
   documentLabel,
@@ -17,11 +18,26 @@ import {
   PROFILE_FALLBACK,
 } from '../lib/format';
 
+/** Status text under the avatar while the photo flow runs (ATP-52). */
+function avatarStatusLabel(phase: AvatarPhase, progress: number): string | null {
+  switch (phase) {
+    case 'uploading':
+      return `Enviando foto… ${progress}%`;
+    case 'saving':
+      return 'Salvando foto…';
+    case 'removing':
+      return 'Removendo foto…';
+    default:
+      return null;
+  }
+}
+
 /**
  * Profile tab (ATP-50).
  * Data comes from the session slice (`useAuth().profile`), loaded from the API through the shared
  * Axios client and cleared on logout / identity switch. Manual refresh uses `refreshProfile`.
  * Editing lives in `EditProfileScreen` (ATP-51); account management (privacy, deletion) in `ManageAccountScreen` (ATP-53).
+ * The profile photo is changed by tapping the avatar (ATP-52).
  */
 export function ProfileScreen() {
   const theme = useAppTheme();
@@ -30,6 +46,7 @@ export function ProfileScreen() {
 
   const [refreshing, setRefreshing] = useState(false);
   const [revealSensitive, setRevealSensitive] = useState(false);
+  const avatar = useProfileAvatar(profile);
 
   const onRefresh = async () => {
     if (refreshing) return;
@@ -39,6 +56,20 @@ export function ProfileScreen() {
     } finally {
       setRefreshing(false);
     }
+  };
+
+  const onAvatarPress = () => {
+    // Web has no native Alert: go straight to the file picker there.
+    if (Platform.OS === 'web') {
+      void avatar.pickFromLibrary();
+      return;
+    }
+    // Max 3 buttons on Android dialogs: removal lives in the header as its own action.
+    Alert.alert('Foto de perfil', 'Escolha uma opção.', [
+      { text: 'Escolher da galeria', onPress: () => void avatar.pickFromLibrary() },
+      { text: 'Tirar foto', onPress: () => void avatar.takePhoto() },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
   };
 
   if (profileStatus === 'idle' || profileStatus === 'loading') {
@@ -78,7 +109,20 @@ export function ProfileScreen() {
   return (
     <Screen scroll>
       <View style={{ gap: theme.spacing[20] }}>
-        <ProfileHeader name={profile.name} email={profile.email} />
+        <ProfileHeader
+          name={profile.name}
+          email={profile.email}
+          avatarUrl={profile.avatarUrl ?? null}
+          onAvatarPress={onAvatarPress}
+          onRemoveAvatar={
+            profile.avatarUrl && !avatar.busy ? () => void avatar.removePhoto() : undefined
+          }
+          avatarDisabled={isMockProfile}
+          avatarBusy={avatar.busy}
+          avatarStatus={avatarStatusLabel(avatar.phase, avatar.progress)}
+          onCancelAvatarUpload={avatar.phase === 'uploading' ? avatar.cancelUpload : undefined}
+          avatarError={avatar.error}
+        />
 
         {isMockProfile ? (
           <Card>

@@ -14,6 +14,7 @@ e este projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Added
 
+- Foto de perfil: escolher da galeria ou tirar foto, recorte quadrado, redimensionamento e JPEG no app, upload para Firebase Storage com progresso e cancelamento, remoção e referência `avatarUrl` no perfil. Campo `avatarUrl` ainda pendente na `autotrack-api` (`ATP-52`, [docs](docs/profile-photo.md))
 - Edição do perfil (nome, telefone, CPF/CNPJ e CNH) com máscaras, validação no cliente, `PATCH` parcial, erros por campo da API, aviso de alterações não salvas e atualização do cache sem recarregar a sessão (`ATP-51`)
 - Tela de perfil do usuário na aba **Perfil**: avatar de iniciais, dados pessoais com documento/CNH mascarados, estados de loading/erro/indisponível e atualização manual (`ATP-50`)
 - Contrato de perfil da API no cliente: tipo `UserProfile` (sem `firebaseUid`), `ApiError.fieldErrors` para erros de validação por campo, formatação de documento/telefone e docs (`ATP-49`)

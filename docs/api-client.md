@@ -61,6 +61,7 @@ Contrato da `autotrack-api` consumido pelo Mobile (fonte: Swagger/`docs/api-mobi
 - **`UserProfile` não tem `firebaseUid`.** A identidade do Mobile vem sempre do Firebase (`firebaseUser.uid`), nunca do corpo de `/users/me`. O bootstrap e as mutações (`ApiUser`) ainda trazem o campo.
 - **LGPD:** `document` e `cnh` chegam completos, só para o dono. O mascaramento é feito na UI (`features/profile`), que não loga nem persiste esses dados.
 - **Formato dos dados:** `document` e `cnh` só com dígitos; `phone` em E.164 (`+5511999999999`); `documentType` `CPF` | `CNPJ`.
+- **Foto (ATP-52):** `avatarUrl` (`string | null`) em `PATCH /v1/users/:id` e na resposta do perfil. Campo **ainda não existe na autotrack-api** (spec publicada); o mobile já envia e lê o campo como opcional. Ver [profile-photo.md](./profile-photo.md#pendência-da-api).
 - **PATCH:** só os campos enviados mudam e `null` limpa o campo. E-mail, `id`, `firebaseUid` e datas são imutáveis e não são enviados. Normalização e validação ficam no servidor.
 
 ## Erros

@@ -6,7 +6,7 @@ Nova aba **Perfil** na navegação principal (última posição, sem alterar as 
 
 ## Escopo entregue
 
-- Cabeçalho com avatar provisório (iniciais do nome), nome e e-mail.
+- Cabeçalho com avatar (foto de perfil, ATP-52, ou iniciais do nome), nome e e-mail.
 - Seções de dados pessoais: **Telefone**, **Documento** (CPF/CNPJ conforme `documentType`) e **CNH**.
 - Campos ausentes mostram **Não informado**.
 - Documento e CNH **mascarados por padrão** (ex.: `•••.•••.•••-09`); botão para mostrar/ocultar na própria tela.
@@ -66,5 +66,5 @@ Parte Mobile da [Disponibilizar perfil do usuário autenticado na API para o Mob
 
 ## Fora de escopo
 
-- Foto de perfil — o avatar é provisório, até a atividade de foto.
+- Foto de perfil: implementada no ATP-52, com a API pendente ([profile-photo.md](./profile-photo.md)). Até lá, sem foto o avatar mostra as iniciais.
 - Edição de e-mail (imutável no contrato da API).

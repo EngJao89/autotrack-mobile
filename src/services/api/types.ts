@@ -18,6 +18,11 @@ export type ApiUser = {
   document: string | null;
   documentType: UserDocumentType | string | null;
   phone: string | null;
+  /**
+   * Public download URL of the profile photo (ATP-52). Not in the published autotrack-api contract yet:
+   * optional until the API ships the field. Absent or `null` means "no photo" (initials avatar).
+   */
+  avatarUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -129,6 +134,8 @@ export type UpdateUserInput = {
   document?: string | null;
   documentType?: UserDocumentType | null;
   phone?: string | null;
+  /** Profile photo reference (ATP-52). Sent alone by the photo flow; `null` removes it. */
+  avatarUrl?: string | null;
 };
 
 /** Repair estimate status (ATP-38). */
