@@ -11,6 +11,8 @@ import { statusLabel } from '../lib/kanban';
 type RepairDetailProps = {
   item: Maintenance;
   vehicle?: Vehicle;
+  createdByLabel?: string | null;
+  updatedByLabel?: string | null;
   onClose: () => void;
 };
 
@@ -42,7 +44,13 @@ function Field({ label, value }: { label: string; value: string }) {
  * Read-only bottom-sheet content for a maintenance (ATP-48).
  * Shows business fields only — no ids/tokens/JSON dump.
  */
-export function RepairDetail({ item, vehicle, onClose }: RepairDetailProps) {
+export function RepairDetail({
+  item,
+  vehicle,
+  createdByLabel,
+  updatedByLabel,
+  onClose,
+}: RepairDetailProps) {
   const theme = useAppTheme();
   const rows = buildMaintenanceDetailRows(item, vehicle);
 
@@ -57,6 +65,8 @@ export function RepairDetail({ item, vehicle, onClose }: RepairDetailProps) {
           <Text variant="subtitle">{rows.title}</Text>
           <Badge label={statusLabel(rows.status)} tone="neutral" />
           <Field label="Tipo" value={rows.type} />
+          {createdByLabel ? <Field label="Registrado por" value={createdByLabel} /> : null}
+          {updatedByLabel ? <Field label="Atualizado por" value={updatedByLabel} /> : null}
         </Section>
 
         <Divider />

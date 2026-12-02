@@ -4,12 +4,20 @@ import { Modal, Pressable, View } from 'react-native';
 
 import { Badge, Button, Card, Loading, Screen, Text } from '@/components/ui';
 import { useAuth, useSessionStore } from '@/features/auth';
+import {
+  PendingLinksBanner,
+  buildActorDirectory,
+  resolveActorLabel,
+  wasUpdatedByMechanic,
+  type ActorDirectory,
+} from '@/features/mechanic-links';
 import { CreateVehicleForm } from '@/features/vehicles';
 import {
   ApiError,
   createVehicle,
   createVehicleMaintenance,
   listMaintenances,
+  listMechanicLinks,
   listVehicles,
   updateMaintenance,
   type CreateMaintenanceInput,
@@ -43,12 +51,15 @@ type SheetMode = 'none' | 'repair' | 'vehicle' | 'detail';
  */
 export function DashboardScreen() {
   const theme = useAppTheme();
-  const { profileStatus, profileError, isMockProfile, refreshProfile, signOut } = useAuth();
+  const { profile, profileStatus, profileError, isMockProfile, refreshProfile, signOut } =
+    useAuth();
   const selectedVehicleId = useSessionStore((s) => s.selectedVehicleId);
   const setSelectedVehicleId = useSessionStore((s) => s.setSelectedVehicleId);
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [repairs, setRepairs] = useState<Maintenance[]>([]);
+  const [actors, setActors] = useState<ActorDirectory>(() => buildActorDirectory(null, []));
+  const [pendingLinkCount, setPendingLinkCount] = useState(0);
   const [loadState, setLoadState] = useState<LoadState>('idle');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeColumn, setActiveColumn] = useState<MaintenanceStatus>('TODO');
@@ -63,12 +74,17 @@ export function DashboardScreen() {
     setLoadError(null);
     try {
       const query = vehicleFilter ? { vehicleId: vehicleFilter } : undefined;
-      const [nextVehicles, nextRepairs] = await Promise.all([
+      const [nextVehicles, nextRepairs, nextLinks] = await Promise.all([
         listVehicles(),
         listMaintenances(query),
+        listMechanicLinks().catch(() => []),
       ]);
       setVehicles(nextVehicles);
       setRepairs(nextRepairs.map((item) => ({ ...item, status: normalizeStatus(item.status) })));
+      setActors(buildActorDirectory(profile?.id ?? null, nextLinks));
+      setPendingLinkCount(
+        nextLinks.filter((link) => link.status === 'PENDING' && link.myRole === 'OWNER').length
+      );
       setLoadState('ready');
 
       if (vehicleFilter && !nextVehicles.some((v) => v.id === vehicleFilter)) {
@@ -84,7 +100,7 @@ export function DashboardScreen() {
       setLoadError(message);
       setLoadState('error');
     }
-  }, [vehicleFilter, setSelectedVehicleId]);
+  }, [vehicleFilter, setSelectedVehicleId, profile]);
 
   useFocusEffect(
     useCallback(() => {
@@ -209,6 +225,8 @@ export function DashboardScreen() {
 
         {profileStatus === 'ready' && !isMockProfile ? (
           <>
+            <PendingLinksBanner count={pendingLinkCount} />
+
             <VehiclePicker
               vehicles={vehicles}
               selectedVehicleId={vehicleFilter}
@@ -304,6 +322,8 @@ export function DashboardScreen() {
                         vehicle={vehicleMap.get(item.vehicleId)}
                         showVehicle={!vehicleFilter}
                         busy={mutating}
+                        updatedByLabel={resolveActorLabel(item.updatedById, actors)}
+                        mechanicUpdated={wasUpdatedByMechanic(item.updatedById, actors)}
                         onOpen={(repair) => {
                           setSelectedRepair(repair);
                           setSheet('detail');
@@ -366,6 +386,8 @@ export function DashboardScreen() {
               <RepairDetail
                 item={selectedRepair}
                 vehicle={vehicleMap.get(selectedRepair.vehicleId)}
+                createdByLabel={resolveActorLabel(selectedRepair.createdById, actors)}
+                updatedByLabel={resolveActorLabel(selectedRepair.updatedById, actors)}
                 onClose={() => setSheet('none')}
               />
             ) : null}

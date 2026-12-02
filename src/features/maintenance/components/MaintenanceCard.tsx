@@ -37,6 +37,16 @@ export function MaintenanceCard({ item }: MaintenanceCardProps) {
             {item.cost}
           </Text>
         ) : null}
+        {item.createdByLabel ? (
+          <Text variant="caption" color="secondary">
+            Registrado por: {item.createdByLabel}
+          </Text>
+        ) : null}
+        {item.updatedByLabel && item.updatedByLabel !== item.createdByLabel ? (
+          <Text variant="caption" color="secondary">
+            Atualizado por: {item.updatedByLabel}
+          </Text>
+        ) : null}
       </View>
     </Card>
   );
