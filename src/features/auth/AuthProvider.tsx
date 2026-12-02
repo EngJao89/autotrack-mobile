@@ -4,14 +4,16 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
 
 import { getFirebaseSetupMessage, isFirebaseConfigured } from '@/config/env';
 import { ApiError, cancelPendingApiRequests } from '@/services/api/client';
-import { deleteCurrentUser } from '@/services/api/users';
+import { deleteCurrentUser, updateCurrentUser } from '@/services/api/users';
 import { getFirebaseAuth } from '@/services/firebase';
 
 import {
@@ -19,6 +21,12 @@ import {
   isRequiresRecentLoginError,
   type SignInMethod,
 } from './lib/accountDeletion';
+import type { AppRole } from './lib/appRole';
+import {
+  clearPendingRoleSelection,
+  hasPendingRoleSelection,
+  markPendingRoleSelection,
+} from './lib/pendingRoleSelection';
 import { mapFirebaseError } from './mapFirebaseError';
 import { bootstrapUserProfile } from './services/bootstrapProfile';
 import {
@@ -50,6 +58,8 @@ type AuthContextValue = {
   profileStatus: ProfileStatus;
   profileError: string | null;
   isMockProfile: boolean;
+  /** First-time role picker after signup / Google first entry (ATP-58). */
+  pendingRoleSelection: boolean;
   selectedVehicleId: string | null;
   /** Provider that re-authenticates the current user (account deletion). */
   signInMethod: SignInMethod;
@@ -58,6 +68,11 @@ type AuthContextValue = {
   signInWithGoogleToken: (idToken: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  /**
+   * Confirms owner vs mechanic after first entry, persists via API when not mock,
+   * and clears the pending-role gate (ATP-58).
+   */
+  confirmAppRole: (role: AppRole) => Promise<void>;
   /** `true` when Firebase still accepts account deletion without re-authentication. */
   hasRecentSignIn: () => Promise<boolean>;
   reauthenticateWithPassword: (password: string) => Promise<void>;
@@ -73,24 +88,29 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-async function syncProfile(
-  firebaseUser: FirebaseUser
-): Promise<{ profile: User; mocked: boolean }> {
-  const idToken = await getIdToken(firebaseUser);
-  const profile = await bootstrapUserProfile(firebaseUser, idToken);
-  const mocked = profile.id.startsWith('mock-');
-  return { profile, mocked };
-}
-
 async function loadSessionProfile(firebaseUser: FirebaseUser): Promise<void> {
   const identityKey = firebaseUser.uid;
   const requestId = useSessionStore.getState().beginProfileLoad(identityKey);
 
   try {
-    const synced = await syncProfile(firebaseUser);
+    const idToken = await getIdToken(firebaseUser);
+    const bootstrapped = await bootstrapUserProfile(firebaseUser, idToken);
+
+    let pending = false;
+    if (!bootstrapped.mocked) {
+      if (bootstrapped.created) {
+        await markPendingRoleSelection(identityKey);
+        pending = true;
+      } else {
+        pending = await hasPendingRoleSelection(identityKey);
+      }
+    }
+
     useSessionStore
       .getState()
-      .setProfileReady(requestId, identityKey, synced.profile, synced.mocked);
+      .setProfileReady(requestId, identityKey, bootstrapped.profile, bootstrapped.mocked, {
+        pendingRoleSelection: pending,
+      });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Falha ao sincronizar perfil';
     useSessionStore.getState().setProfileError(requestId, identityKey, message);
@@ -109,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const profileStatus = useSessionStore((s) => s.profileStatus);
   const profileError = useSessionStore((s) => s.profileError);
   const isMockProfile = useSessionStore((s) => s.isMockProfile);
+  const pendingRoleSelection = useSessionStore((s) => s.pendingRoleSelection);
   const selectedVehicleId = useSessionStore((s) => s.selectedVehicleId);
 
   useEffect(() => {
@@ -139,6 +160,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return unsubscribe;
+  }, []);
+
+  // Detect role changes made on another device when the app returns to foreground (ATP-58).
+  const appState = useRef(AppState.currentState);
+  useEffect(() => {
+    const onChange = (next: AppStateStatus) => {
+      const wasBackground = appState.current === 'background' || appState.current === 'inactive';
+      appState.current = next;
+      if (!wasBackground || next !== 'active') {
+        return;
+      }
+      const user = isFirebaseConfigured() ? getFirebaseAuth().currentUser : null;
+      const { profileStatus, pendingRoleSelection } = useSessionStore.getState();
+      if (!user || profileStatus !== 'ready' || pendingRoleSelection) {
+        return;
+      }
+      void loadSessionProfile(user);
+    };
+
+    const sub = AppState.addEventListener('change', onChange);
+    return () => sub.remove();
   }, []);
 
   const completeAuth = useCallback(async (credentialUser: FirebaseUser) => {
@@ -221,6 +263,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useSessionStore.getState().invalidateProfile();
     await loadSessionProfile(firebaseUser);
   }, [firebaseUser]);
+
+  const confirmAppRole = useCallback(async (role: AppRole) => {
+    const state = useSessionStore.getState();
+    const current = state.profile;
+    const uid = state.identityKey;
+    if (!current || !uid) {
+      throw new Error('Perfil indisponível. Tente novamente.');
+    }
+
+    const isMechanic = role === 'mechanic';
+
+    if (!state.isMockProfile && current.isMechanic !== isMechanic) {
+      const updated = await updateCurrentUser(current.id, { isMechanic });
+      useSessionStore.getState().applyProfileUpdate(uid, {
+        isMechanic: Boolean(updated.isMechanic),
+        updatedAt:
+          typeof updated.updatedAt === 'string'
+            ? updated.updatedAt
+            : new Date(updated.updatedAt).toISOString(),
+      });
+    } else {
+      useSessionStore.getState().applyProfileUpdate(uid, { isMechanic });
+    }
+
+    await clearPendingRoleSelection(uid);
+    useSessionStore.getState().setPendingRoleSelection(false);
+  }, []);
 
   const hasRecentSignIn = useCallback(async () => {
     if (!firebaseUser) return false;
@@ -328,6 +397,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileStatus,
       profileError,
       isMockProfile,
+      pendingRoleSelection,
       selectedVehicleId,
       signInMethod: getCurrentSignInMethod(firebaseUser),
       signIn,
@@ -335,6 +405,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogleToken,
       signOut,
       refreshProfile,
+      confirmAppRole,
       hasRecentSignIn,
       reauthenticateWithPassword: reauthenticateWithPasswordAction,
       reauthenticateWithGoogleToken,
@@ -350,12 +421,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileStatus,
       profileError,
       isMockProfile,
+      pendingRoleSelection,
       selectedVehicleId,
       signIn,
       register,
       signInWithGoogleToken,
       signOut,
       refreshProfile,
+      confirmAppRole,
       hasRecentSignIn,
       reauthenticateWithPasswordAction,
       reauthenticateWithGoogleToken,

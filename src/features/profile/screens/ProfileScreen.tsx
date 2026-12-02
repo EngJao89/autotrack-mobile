@@ -141,6 +141,12 @@ export function ProfileScreen() {
             <Text variant="subtitle">Dados pessoais</Text>
 
             <ProfileFieldRow
+              label="Papel"
+              value={profile.isMechanic ? 'Mecânico' : 'Proprietário'}
+              testID="field-role"
+            />
+
+            <ProfileFieldRow
               label="Telefone"
               value={displayOrFallback(formatPhone(profile.phone))}
               testID="field-phone"

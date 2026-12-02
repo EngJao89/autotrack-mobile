@@ -23,6 +23,8 @@ export type ApiUser = {
    * optional until the API ships the field. Absent or `null` means "no photo" (initials avatar).
    */
   avatarUrl?: string | null;
+  /** Mechanic role (ATP-57). Default `false` for existing/owner accounts. */
+  isMechanic: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -136,6 +138,8 @@ export type UpdateUserInput = {
   phone?: string | null;
   /** Profile photo reference (ATP-52). Sent alone by the photo flow; `null` removes it. */
   avatarUrl?: string | null;
+  /** Marks the account as mechanic (ATP-57). Does not grant vehicle access by itself. */
+  isMechanic?: boolean;
 };
 
 /** Repair estimate status (ATP-38). */

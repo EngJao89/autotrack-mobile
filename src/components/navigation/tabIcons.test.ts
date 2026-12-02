@@ -6,7 +6,14 @@ import { getTabIcon, listDefaultIconKeys, TAB_ICON_MAP } from './tabIcons';
 describe('TAB_ICON_MAP (ATP-45)', () => {
   it('covers all current bottom-tab routes exactly once', () => {
     const routes = TAB_ICON_MAP.map((item) => item.route);
-    assert.deepEqual(routes, ['index', 'vehicles', 'maintenances', 'design-system', 'profile']);
+    assert.deepEqual(routes, [
+      'index',
+      'vehicles',
+      'maintenances',
+      'design-system',
+      'profile',
+      'mechanic-home',
+    ]);
     assert.equal(new Set(routes).size, routes.length);
   });
 
@@ -16,6 +23,7 @@ describe('TAB_ICON_MAP (ATP-45)', () => {
     assert.equal(getTabIcon('maintenances').label, 'Manutenções');
     assert.equal(getTabIcon('design-system').label, 'UI Kit');
     assert.equal(getTabIcon('profile').label, 'Perfil');
+    assert.equal(getTabIcon('mechanic-home').label, 'Oficina');
   });
 
   it('uses a person glyph for Perfil', () => {

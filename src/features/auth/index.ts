@@ -23,6 +23,10 @@ export {
   type ForgotPasswordForm,
   type RegisterForm,
 } from './schemas';
+export type { AppRole } from './lib/appRole';
+export { appRoleFromProfile, homeHrefForRole } from './lib/appRole';
+export { resolveAuthDestination } from './lib/resolveAuthDestination';
+export { ChooseRoleScreen } from './screens/ChooseRoleScreen';
 export { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
 export { LoginScreen } from './screens/LoginScreen';
 export { RegisterScreen } from './screens/RegisterScreen';

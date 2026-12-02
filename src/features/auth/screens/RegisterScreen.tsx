@@ -54,7 +54,7 @@ export function RegisterScreen() {
   return (
     <AuthScreenShell
       title="Criar conta"
-      subtitle="Comece a organizar as manutenções e o histórico dos seus veículos."
+      subtitle="Crie a conta e, em seguida, escolha se você é proprietário ou mecânico."
       footer={
         <Text variant="bodySmall" color="secondary">
           Já tem conta?{' '}
