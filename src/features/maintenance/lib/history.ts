@@ -91,11 +91,15 @@ export type MaintenanceHistoryCardModel = {
   serviceDate: string | null;
   odometer: string | null;
   cost: string | null;
+  /** Optional actor labels (ATP-60); omitted when unknown. */
+  createdByLabel?: string | null;
+  updatedByLabel?: string | null;
 };
 
 export function toMaintenanceHistoryCard(
   item: Maintenance,
-  vehicle?: Vehicle
+  vehicle?: Vehicle,
+  actors?: { createdByLabel?: string | null; updatedByLabel?: string | null }
 ): MaintenanceHistoryCardModel {
   return {
     id: item.id,
@@ -104,6 +108,8 @@ export function toMaintenanceHistoryCard(
     serviceDate: formatMaintenanceDate(item.serviceDate),
     odometer: formatMaintenanceOdometer(item.odometerKm),
     cost: formatMaintenanceCost(item.costCents),
+    createdByLabel: actors?.createdByLabel ?? null,
+    updatedByLabel: actors?.updatedByLabel ?? null,
   };
 }
 
@@ -114,4 +120,6 @@ export const MAINTENANCE_HISTORY_FIELD_MAP = {
   serviceDate: 'Data do serviço',
   odometer: 'Quilometragem',
   cost: 'Valor do serviço (BRL via costCents)',
+  createdByLabel: 'Registrado por',
+  updatedByLabel: 'Atualizado por',
 } as const;

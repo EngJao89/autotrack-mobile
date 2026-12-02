@@ -7,6 +7,7 @@ export default function MechanicProfileLayout() {
       <Stack.Screen name="edit" />
       <Stack.Screen name="account" />
       <Stack.Screen name="privacy" />
+      <Stack.Screen name="links" />
     </Stack>
   );
 }

@@ -100,6 +100,12 @@ export type Maintenance = {
   costCents: number | null;
   workshopName: string | null;
   notes: string | null;
+  /**
+   * Who created/updated the row (API user id). Present since ATP-57; null on legacy rows.
+   * Names are not embedded — resolve via linked partners or the current profile.
+   */
+  createdById?: string | null;
+  updatedById?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -169,8 +175,64 @@ export type RepairEstimate = {
   status: RepairEstimateStatus;
   totalCents: number;
   items: RepairEstimateItem[];
+  /** Audit fields from ATP-57; null on legacy rows. */
+  createdById?: string | null;
+  updatedById?: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+/** Mechanic ↔ owner link status (API ATP-57 / ADR 0004). */
+export type MechanicLinkStatus = 'PENDING' | 'ACTIVE' | 'REVOKED';
+
+export type MechanicLinkRole = 'OWNER' | 'MECHANIC';
+
+export type MechanicLinkParticipant = {
+  id: string;
+  name: string | null;
+};
+
+export type MechanicLinkVehicle = {
+  id: string;
+  brand: string;
+  model: string;
+  year: number;
+  licensePlate: string | null;
+};
+
+export type MechanicLink = {
+  id: string;
+  status: MechanicLinkStatus;
+  /** Role of the authenticated caller on this link. */
+  myRole: MechanicLinkRole;
+  owner: MechanicLinkParticipant;
+  mechanic: MechanicLinkParticipant;
+  requestedById: string;
+  /** Vehicles with an active grant. */
+  vehicles: MechanicLinkVehicle[];
+  respondedAt: string | null;
+  endedAt: string | null;
+  endedById: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MechanicInvite = {
+  /** Cleartext invite code, shown only once in the create response. */
+  code: string;
+  expiresAt: string;
+};
+
+export type ListMechanicLinksQuery = {
+  status?: MechanicLinkStatus;
+};
+
+export type RedeemMechanicInviteInput = {
+  inviteCode: string;
+};
+
+export type AcceptMechanicLinkInput = {
+  vehicleIds: string[];
 };
 
 export type RepairEstimateItemInput = {

@@ -199,6 +199,18 @@ export function ProfileScreen() {
               onPress={() => router.push('/profile/edit')}
               testID="open-edit-profile"
             />
+            {!profile.isMechanic ? (
+              <Button
+                label="Mecânicos vinculados"
+                variant="secondary"
+                onPress={() =>
+                  router.push({
+                    pathname: '/profile/links',
+                  })
+                }
+                testID="open-mechanic-links"
+              />
+            ) : null}
             <Button
               label="Gerenciar conta"
               variant="secondary"

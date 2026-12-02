@@ -5,8 +5,14 @@ import { FlatList, RefreshControl, View } from 'react-native';
 import { Screen, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import {
+  buildActorDirectory,
+  resolveActorLabel,
+  type ActorDirectory,
+} from '@/features/mechanic-links';
+import {
   ApiError,
   listMaintenances,
+  listMechanicLinks,
   listVehicles,
   type Maintenance,
   type Vehicle,
@@ -23,58 +29,65 @@ type LoadState = 'idle' | 'loading' | 'ready' | 'error';
  * Maintenance history (ATP-46).
  * Criterion: `status === 'DONE'` (API ATP-39). Open repairs and estimates stay out.
  * Ownership comes from Bearer — no userId in the client.
+ * Actor labels (ATP-60) come from linked mechanic/owner names when available.
  */
 export function MaintenancesScreen() {
   const theme = useAppTheme();
-  const { profileStatus, isMockProfile, refreshProfile } = useAuth();
+  const { profile, profileStatus, isMockProfile, refreshProfile } = useAuth();
   const [items, setItems] = useState<Maintenance[]>([]);
   const [vehiclesById, setVehiclesById] = useState<Record<string, Vehicle>>({});
+  const [actors, setActors] = useState<ActorDirectory>(() => buildActorDirectory(null, []));
   const [loadState, setLoadState] = useState<LoadState>('idle');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const requestIdRef = useRef(0);
 
-  const reload = useCallback(async (mode: 'initial' | 'refresh' = 'initial') => {
-    const requestId = ++requestIdRef.current;
-    if (mode === 'refresh') {
-      setRefreshing(true);
-    } else {
-      setLoadState('loading');
-    }
-    setLoadError(null);
-
-    try {
-      // Prefer server filter; still filter/sort client-side for safety + stable order.
-      const [maintenances, vehicles] = await Promise.all([
-        listMaintenances({ status: 'DONE' }),
-        listVehicles(),
-      ]);
-
-      if (requestId !== requestIdRef.current) return;
-
-      const map: Record<string, Vehicle> = {};
-      for (const vehicle of vehicles) {
-        map[vehicle.id] = vehicle;
+  const reload = useCallback(
+    async (mode: 'initial' | 'refresh' = 'initial') => {
+      const requestId = ++requestIdRef.current;
+      if (mode === 'refresh') {
+        setRefreshing(true);
+      } else {
+        setLoadState('loading');
       }
-      setVehiclesById(map);
-      setItems(maintenances);
-      setLoadState('ready');
-    } catch (error) {
-      if (requestId !== requestIdRef.current) return;
-      const message =
-        error instanceof ApiError
-          ? error.message
-          : error instanceof Error
+      setLoadError(null);
+
+      try {
+        // Prefer server filter; still filter/sort client-side for safety + stable order.
+        const [maintenances, vehicles, links] = await Promise.all([
+          listMaintenances({ status: 'DONE' }),
+          listVehicles(),
+          listMechanicLinks().catch(() => []),
+        ]);
+
+        if (requestId !== requestIdRef.current) return;
+
+        const map: Record<string, Vehicle> = {};
+        for (const vehicle of vehicles) {
+          map[vehicle.id] = vehicle;
+        }
+        setVehiclesById(map);
+        setItems(maintenances);
+        setActors(buildActorDirectory(profile?.id ?? null, links));
+        setLoadState('ready');
+      } catch (error) {
+        if (requestId !== requestIdRef.current) return;
+        const message =
+          error instanceof ApiError
             ? error.message
-            : 'Falha ao carregar manutenções.';
-      setLoadError(message);
-      setLoadState('error');
-    } finally {
-      if (requestId === requestIdRef.current) {
-        setRefreshing(false);
+            : error instanceof Error
+              ? error.message
+              : 'Falha ao carregar manutenções.';
+        setLoadError(message);
+        setLoadState('error');
+      } finally {
+        if (requestId === requestIdRef.current) {
+          setRefreshing(false);
+        }
       }
-    }
-  }, []);
+    },
+    [profile]
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -91,8 +104,14 @@ export function MaintenancesScreen() {
   const history = useMemo(() => buildMaintenanceHistory(items), [items]);
 
   const cards = useMemo(
-    () => history.map((item) => toMaintenanceHistoryCard(item, vehiclesById[item.vehicleId])),
-    [history, vehiclesById]
+    () =>
+      history.map((item) =>
+        toMaintenanceHistoryCard(item, vehiclesById[item.vehicleId], {
+          createdByLabel: resolveActorLabel(item.createdById, actors),
+          updatedByLabel: resolveActorLabel(item.updatedById, actors),
+        })
+      ),
+    [history, vehiclesById, actors]
   );
 
   const listHeader = (

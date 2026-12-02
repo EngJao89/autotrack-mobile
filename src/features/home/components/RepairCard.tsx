@@ -12,6 +12,10 @@ type RepairCardProps = {
   vehicle?: Vehicle;
   showVehicle: boolean;
   busy?: boolean;
+  /** Who last updated the repair (ATP-60). */
+  updatedByLabel?: string | null;
+  /** Highlight when a linked mechanic last touched the row. */
+  mechanicUpdated?: boolean;
   onOpen: (item: Maintenance) => void;
   onChangeStatus: (item: Maintenance, next: MaintenanceStatus) => void;
 };
@@ -27,6 +31,8 @@ export function RepairCard({
   vehicle,
   showVehicle,
   busy,
+  updatedByLabel,
+  mechanicUpdated,
   onOpen,
   onChangeStatus,
 }: RepairCardProps) {
@@ -60,6 +66,14 @@ export function RepairCard({
         <Text variant="caption" color="secondary">
           Data: {formatDate(item.serviceDate)}
         </Text>
+
+        {mechanicUpdated ? <Badge label="Atualizado pelo mecânico" tone="info" /> : null}
+
+        {updatedByLabel ? (
+          <Text variant="caption" color="secondary">
+            Atualizado por: {updatedByLabel}
+          </Text>
+        ) : null}
 
         {item.costCents != null ? (
           <Text variant="caption" color="secondary">
