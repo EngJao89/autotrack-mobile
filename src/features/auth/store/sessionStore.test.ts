@@ -15,6 +15,7 @@ function mockUser(uid: string, email = `${uid}@example.com`): User {
     document: null,
     documentType: null,
     phone: null,
+    isMechanic: false,
     createdAt: now,
     updatedAt: now,
     vehicles: [],
@@ -142,5 +143,20 @@ describe('sessionStore', () => {
     store.setProfileReady(requestId, 'uid-a', mockUser('uid-a'), false);
     store.applyProfileUpdate('uid-b', { name: 'Outro usuário' });
     assert.equal(useSessionStore.getState().profile?.name, 'User uid-a');
+  });
+
+  it('tracks pendingRoleSelection through ready and clear', () => {
+    const store = useSessionStore.getState();
+    const requestId = store.beginProfileLoad('uid-a');
+    store.setProfileReady(requestId, 'uid-a', mockUser('uid-a'), false, {
+      pendingRoleSelection: true,
+    });
+    assert.equal(useSessionStore.getState().pendingRoleSelection, true);
+
+    store.setPendingRoleSelection(false);
+    assert.equal(useSessionStore.getState().pendingRoleSelection, false);
+
+    store.clearSessionClientState();
+    assert.equal(useSessionStore.getState().pendingRoleSelection, false);
   });
 });

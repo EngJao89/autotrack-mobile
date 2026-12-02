@@ -38,6 +38,12 @@ export const TAB_ICON_MAP = [
     // Material has no distinct filled account glyph in the Expo set; tint handles selection.
     md: { default: 'account_circle', selected: 'account_circle' },
   },
+  {
+    route: 'mechanic-home',
+    label: 'Oficina',
+    sf: { default: 'screwdriver', selected: 'screwdriver.fill' },
+    md: { default: 'handyman', selected: 'handyman' },
+  },
 ] as const;
 
 export type TabRouteName = (typeof TAB_ICON_MAP)[number]['route'];

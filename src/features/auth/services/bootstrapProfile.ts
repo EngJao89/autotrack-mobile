@@ -6,6 +6,13 @@ import type { ApiUser, BootstrapResponse, UserProfile } from '@/services/api/typ
 
 import type { User } from '../types/user';
 
+export type BootstrapResult = {
+  profile: User;
+  /** `true` when the API created a brand-new local profile (first entry). */
+  created: boolean;
+  mocked: boolean;
+};
+
 /**
  * Creates or returns the authenticated local profile.
  * Contract aligned with autotrack-api (ATP-30 / OpenAPI): Bearer Firebase ID token.
@@ -16,22 +23,34 @@ import type { User } from '../types/user';
 export async function bootstrapUserProfile(
   firebaseUser: FirebaseUser,
   idToken: string
-): Promise<User> {
+): Promise<BootstrapResult> {
   try {
     const response = await apiRequest<BootstrapResponse>('/v1/auth/bootstrap', {
       method: 'POST',
       idToken,
     });
-    return mapApiUserToProfile(response.user, firebaseUser);
+    return {
+      profile: mapApiUserToProfile(response.user, firebaseUser),
+      created: Boolean(response.created),
+      mocked: false,
+    };
   } catch (error) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 405)) {
       // `GET /users/me` returns `UserProfile` (no firebaseUid since ATP-49).
       const me = await apiRequest<UserProfile>('/v1/users/me', { method: 'GET', idToken });
-      return mapApiUserToProfile(me, firebaseUser);
+      return {
+        profile: mapApiUserToProfile(me, firebaseUser),
+        created: false,
+        mocked: false,
+      };
     }
 
     if (env.apiMock && shouldUseMock(error)) {
-      return createMockProfile(firebaseUser);
+      return {
+        profile: createMockProfile(firebaseUser),
+        created: false,
+        mocked: true,
+      };
     }
 
     throw error;
@@ -55,6 +74,8 @@ function mapApiUserToProfile(
     document: apiUser.document,
     documentType: apiUser.documentType,
     phone: apiUser.phone,
+    avatarUrl: apiUser.avatarUrl,
+    isMechanic: Boolean(apiUser.isMechanic),
     createdAt:
       typeof apiUser.createdAt === 'string'
         ? apiUser.createdAt
@@ -86,6 +107,8 @@ function createMockProfile(firebaseUser: FirebaseUser): User {
     document: null,
     documentType: null,
     phone: firebaseUser.phoneNumber,
+    avatarUrl: null,
+    isMechanic: false,
     createdAt: now,
     updatedAt: now,
     vehicles: [],
