@@ -34,6 +34,13 @@ export const PRIVACY_ITEMS: readonly PrivacyItem[] = [
     purpose: 'Completar o seu perfil. Documento e CNH ficam ocultos por padrão na tela de perfil.',
   },
   {
+    id: 'mechanic-profile',
+    title: 'Perfil profissional do mecânico',
+    data: 'Nome profissional ou da oficina, documento (CPF/CNPJ), telefone de contato, cidade, endereço de atendimento, especialidades e descrição.',
+    purpose:
+      'Exibir e editar os dados profissionais da conta de mecânico. O documento profissional fica oculto por padrão; proprietários vinculados veem só a visão pública (sem documento).',
+  },
+  {
     id: 'vehicles',
     title: 'Veículos',
     data: 'Marca, modelo, versão, ano, placa, cor, combustível e quilometragem.',
