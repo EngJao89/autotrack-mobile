@@ -42,11 +42,18 @@ export {
   requestMechanicLink,
   revokeMechanicLink,
 } from './mechanicLinks';
+export {
+  createMechanicProfile,
+  getMechanicProfileByUserId,
+  getMyMechanicProfile,
+  updateMyMechanicProfile,
+} from './mechanicProfiles';
 export type {
   AcceptMechanicLinkInput,
   ApiUser,
   BootstrapResponse,
   CreateMaintenanceInput,
+  CreateMechanicProfileInput,
   CreateRepairEstimateInput,
   CreateVehicleInput,
   HealthResponse,
@@ -62,6 +69,8 @@ export type {
   MechanicLinkRole,
   MechanicLinkStatus,
   MechanicLinkVehicle,
+  MechanicProfile,
+  MechanicProfilePublic,
   RedeemMechanicInviteInput,
   RepairEstimate,
   RepairEstimateItem,
@@ -69,6 +78,7 @@ export type {
   RepairEstimateItemInput,
   RepairEstimateStatus,
   UpdateMaintenanceInput,
+  UpdateMechanicProfileInput,
   UpdateRepairEstimateInput,
   UpdateUserInput,
   UpdateVehicleInput,

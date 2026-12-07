@@ -6,17 +6,13 @@ import { Badge, Button, Card, Loading, Screen, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { useAppTheme } from '@/theme';
 
+import { IncompleteMechanicProfileCard } from '../components/IncompleteMechanicProfileCard';
+import { MechanicProfessionalSection } from '../components/MechanicProfessionalSection';
+import { PersonalDataSection } from '../components/PersonalDataSection';
 import { ProfileFieldRow } from '../components/ProfileFieldRow';
 import { ProfileHeader } from '../components/ProfileHeader';
+import { useMechanicProfile } from '../hooks/useMechanicProfile';
 import { useProfileAvatar, type AvatarPhase } from '../hooks/useProfileAvatar';
-import {
-  displayOrFallback,
-  documentLabel,
-  formatDocument,
-  formatPhone,
-  maskSensitive,
-  PROFILE_FALLBACK,
-} from '../lib/format';
 
 /** Status text under the avatar while the photo flow runs (ATP-52). */
 function avatarStatusLabel(phase: AvatarPhase, progress: number): string | null {
@@ -33,11 +29,9 @@ function avatarStatusLabel(phase: AvatarPhase, progress: number): string | null 
 }
 
 /**
- * Profile tab (ATP-50).
- * Data comes from the session slice (`useAuth().profile`), loaded from the API through the shared
- * Axios client and cleared on logout / identity switch. Manual refresh uses `refreshProfile`.
- * Editing lives in `EditProfileScreen` (ATP-51); account management (privacy, deletion) in `ManageAccountScreen` (ATP-53).
- * The profile photo is changed by tapping the avatar (ATP-52).
+ * Profile tab (ATP-50 / ATP-59).
+ * Owner: personal data + CNH. Mechanic: professional profile (or incomplete CTA).
+ * Shared header, account actions and masking; role-specific sections stay reusable.
  */
 export function ProfileScreen() {
   const theme = useAppTheme();
@@ -47,24 +41,32 @@ export function ProfileScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [revealSensitive, setRevealSensitive] = useState(false);
   const avatar = useProfileAvatar(profile);
+  const {
+    status: mechanicStatus,
+    mechanicProfile,
+    error: mechanicError,
+    refresh: refreshMechanicProfile,
+    isMechanic,
+  } = useMechanicProfile();
 
   const onRefresh = async () => {
     if (refreshing) return;
     setRefreshing(true);
     try {
       await refreshProfile();
+      if (isMechanic) {
+        await refreshMechanicProfile();
+      }
     } finally {
       setRefreshing(false);
     }
   };
 
   const onAvatarPress = () => {
-    // Web has no native Alert: go straight to the file picker there.
     if (Platform.OS === 'web') {
       void avatar.pickFromLibrary();
       return;
     }
-    // Max 3 buttons on Android dialogs: removal lives in the header as its own action.
     Alert.alert('Foto de perfil', 'Escolha uma opção.', [
       { text: 'Escolher da galeria', onPress: () => void avatar.pickFromLibrary() },
       { text: 'Tirar foto', onPress: () => void avatar.takePhoto() },
@@ -101,10 +103,9 @@ export function ProfileScreen() {
     );
   }
 
-  // The API returns document/CNH as digits and phone as E.164 (ATP-49): format, then mask.
-  const formattedDocument = formatDocument(profile.document);
-  const maskedDocument = maskSensitive(formattedDocument);
-  const maskedCnh = maskSensitive(profile.cnh);
+  const editLabel = isMechanic ? 'Editar perfil profissional' : 'Editar perfil';
+  const showMechanicLoading =
+    isMechanic && !isMockProfile && (mechanicStatus === 'idle' || mechanicStatus === 'loading');
 
   return (
     <Screen scroll>
@@ -136,52 +137,56 @@ export function ProfileScreen() {
           </Card>
         ) : null}
 
-        <Card elevated>
-          <View style={{ gap: theme.spacing[16] }}>
-            <Text variant="subtitle">Dados pessoais</Text>
+        {!isMechanic ? (
+          <PersonalDataSection
+            profile={profile}
+            revealSensitive={revealSensitive}
+            onToggleReveal={() => setRevealSensitive((value) => !value)}
+          />
+        ) : null}
 
-            <ProfileFieldRow
-              label="Papel"
-              value={profile.isMechanic ? 'Mecânico' : 'Proprietário'}
-              testID="field-role"
-            />
+        {isMechanic && isMockProfile ? (
+          <Card elevated>
+            <View style={{ gap: theme.spacing[12] }}>
+              <Text variant="subtitle">Dados profissionais</Text>
+              <ProfileFieldRow label="Papel" value="Mecânico" testID="field-role" />
+              <Text variant="body" color="secondary">
+                O perfil profissional do mecânico não está disponível no modo mock.
+              </Text>
+            </View>
+          </Card>
+        ) : null}
 
-            <ProfileFieldRow
-              label="Telefone"
-              value={displayOrFallback(formatPhone(profile.phone))}
-              testID="field-phone"
-            />
+        {showMechanicLoading ? <Loading label="Carregando perfil profissional…" /> : null}
 
-            <ProfileFieldRow
-              label={documentLabel(profile.documentType)}
-              value={
-                revealSensitive
-                  ? displayOrFallback(formattedDocument)
-                  : (maskedDocument ?? PROFILE_FALLBACK)
-              }
-              testID="field-document"
-            />
+        {isMechanic && !isMockProfile && mechanicStatus === 'missing' ? (
+          <IncompleteMechanicProfileCard />
+        ) : null}
 
-            <ProfileFieldRow
-              label="CNH"
-              value={
-                revealSensitive ? displayOrFallback(profile.cnh) : (maskedCnh ?? PROFILE_FALLBACK)
-              }
-              testID="field-cnh"
-            />
+        {isMechanic && !isMockProfile && mechanicStatus === 'ready' && mechanicProfile ? (
+          <MechanicProfessionalSection
+            profile={mechanicProfile}
+            revealSensitive={revealSensitive}
+            onToggleReveal={() => setRevealSensitive((value) => !value)}
+          />
+        ) : null}
 
-            {maskedDocument || maskedCnh ? (
+        {isMechanic && !isMockProfile && mechanicStatus === 'error' ? (
+          <Card elevated>
+            <View style={{ gap: theme.spacing[12] }}>
+              <Text variant="subtitle">Perfil profissional indisponível</Text>
+              <Text variant="body" color="secondary" accessibilityLiveRegion="polite">
+                {mechanicError ?? 'Não foi possível carregar o perfil profissional.'}
+              </Text>
               <Button
-                label={revealSensitive ? 'Ocultar documento e CNH' : 'Mostrar documento e CNH'}
-                variant="ghost"
-                onPress={() => setRevealSensitive((value) => !value)}
-                accessibilityLabel={
-                  revealSensitive ? 'Ocultar documento e CNH' : 'Mostrar documento e CNH'
-                }
+                label="Tentar novamente"
+                onPress={() => void refreshMechanicProfile()}
+                loading={refreshing}
+                disabled={refreshing}
               />
-            ) : null}
-          </View>
-        </Card>
+            </View>
+          </Card>
+        ) : null}
 
         <Card>
           <View style={{ gap: theme.spacing[12] }}>
@@ -194,7 +199,7 @@ export function ProfileScreen() {
               disabled={refreshing}
             />
             <Button
-              label="Editar perfil"
+              label={editLabel}
               variant="secondary"
               onPress={() => router.push('/profile/edit')}
               testID="open-edit-profile"

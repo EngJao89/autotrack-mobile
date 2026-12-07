@@ -259,3 +259,54 @@ export type ListRepairEstimatesQuery = {
   vehicleId?: string;
   status?: RepairEstimateStatus;
 };
+
+/**
+ * Full self-view of the mechanic professional profile (ATP-56 / ADR 0006).
+ * Distinct from personal `User` / `UserProfile`. Document is owner-only (self).
+ */
+export type MechanicProfile = {
+  id: string;
+  userId: string;
+  displayName: string;
+  document: string | null;
+  documentType: UserDocumentType | string | null;
+  phone: string | null;
+  city: string | null;
+  serviceAddress: string | null;
+  specialties: string[];
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/**
+ * Public view for an owner with an ACTIVE mechanic link (LGPD): no document fields.
+ */
+export type MechanicProfilePublic = Omit<MechanicProfile, 'document' | 'documentType'>;
+
+/** Body of `POST /v1/mechanic-profiles` — `displayName` required; other fields optional. */
+export type CreateMechanicProfileInput = {
+  displayName: string;
+  document?: string | null;
+  documentType?: UserDocumentType | null;
+  phone?: string | null;
+  city?: string | null;
+  serviceAddress?: string | null;
+  specialties?: string[] | null;
+  description?: string | null;
+};
+
+/**
+ * Body of `PATCH /v1/mechanic-profiles/me` — partial; `null` clears
+ * (`specialties: null` → `[]`). `displayName` must not be sent as `null`.
+ */
+export type UpdateMechanicProfileInput = {
+  displayName?: string;
+  document?: string | null;
+  documentType?: UserDocumentType | null;
+  phone?: string | null;
+  city?: string | null;
+  serviceAddress?: string | null;
+  specialties?: string[] | null;
+  description?: string | null;
+};
