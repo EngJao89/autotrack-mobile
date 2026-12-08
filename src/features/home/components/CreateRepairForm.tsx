@@ -18,8 +18,13 @@ const TYPES: MaintenanceType[] = [
   'Outro',
 ];
 
+/** Fields required to pick a vehicle when creating a repair (owner or linked grant). */
+export type RepairVehicleOption = Pick<Vehicle, 'id' | 'brand' | 'model' | 'year'> & {
+  licensePlate?: string | null;
+};
+
 type CreateRepairFormProps = {
-  vehicles: Vehicle[];
+  vehicles: RepairVehicleOption[];
   preferredVehicleId: string | null;
   submitting: boolean;
   onSubmit: (vehicleId: string, body: CreateMaintenanceInput) => Promise<void>;
@@ -41,6 +46,7 @@ export function CreateRepairForm({
   );
   const [typeIndex, setTypeIndex] = useState(0);
   const [description, setDescription] = useState('');
+  const [notes, setNotes] = useState('');
   const [serviceDate, setServiceDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [costReais, setCostReais] = useState('');
   const [costError, setCostError] = useState<string | null>(null);
@@ -77,6 +83,7 @@ export function CreateRepairForm({
       status: 'TODO',
       serviceDate: new Date(`${serviceDate}T12:00:00.000Z`).toISOString(),
       description: description.trim() || undefined,
+      notes: notes.trim() || undefined,
     };
     // Empty → omit (not informed). Explicit 0 → send 0. Never invent cost for blank.
     if (parsedCost.cents !== undefined) {
@@ -122,6 +129,13 @@ export function CreateRepairForm({
         label="Descrição (opcional)"
         value={description}
         onChangeText={setDescription}
+        disabled={submitting}
+      />
+
+      <TextInput
+        label="O que será feito (opcional)"
+        value={notes}
+        onChangeText={setNotes}
         disabled={submitting}
       />
 

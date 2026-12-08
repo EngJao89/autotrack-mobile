@@ -1,14 +1,20 @@
 import { View } from 'react-native';
 
 import { Badge, Button, Card, Text } from '@/components/ui';
-import type { RepairEstimate, Vehicle } from '@/services/api';
+import type { RepairEstimate } from '@/services/api';
 import { useAppTheme } from '@/theme';
 
 import { estimateStatusLabel, formatCentsBRL } from '../lib/format';
 
+type EstimateVehicleOption = {
+  brand: string;
+  model: string;
+  year?: number | null;
+};
+
 type EstimateCardProps = {
   item: RepairEstimate;
-  vehicle?: Vehicle;
+  vehicle?: EstimateVehicleOption;
   showVehicle: boolean;
   busy?: boolean;
   onOpen: (item: RepairEstimate) => void;

@@ -1,6 +1,13 @@
-import type { Maintenance, MaintenanceStatus, Vehicle } from '@/services/api';
+import type { Maintenance, MaintenanceStatus } from '@/services/api';
 
 import { normalizeStatus } from './kanban';
+
+type VehicleLabelSource = {
+  brand: string;
+  model: string;
+  year?: number | null;
+  licensePlate?: string | null;
+};
 
 export const NOT_INFORMED = 'Não informado';
 
@@ -31,14 +38,14 @@ export function formatCostCents(cents: number | null | undefined): string {
   });
 }
 
-export function formatVehicleLabel(vehicle: Vehicle | undefined): string {
+export function formatVehicleLabel(vehicle: VehicleLabelSource | undefined): string {
   if (!vehicle) return NOT_INFORMED;
   const name = `${vehicle.brand} ${vehicle.model}`.trim();
   const parts = [name || null, vehicle.year ? String(vehicle.year) : null].filter(Boolean);
   return parts.length > 0 ? parts.join(' · ') : NOT_INFORMED;
 }
 
-export function formatVehiclePlate(vehicle: Vehicle | undefined): string | null {
+export function formatVehiclePlate(vehicle: VehicleLabelSource | undefined): string | null {
   const plate = vehicle?.licensePlate?.trim();
   return plate ? plate.toUpperCase() : null;
 }
@@ -83,7 +90,7 @@ export type MaintenanceDetailRows = {
 
 export function buildMaintenanceDetailRows(
   item: Maintenance,
-  vehicle?: Vehicle
+  vehicle?: VehicleLabelSource
 ): MaintenanceDetailRows {
   const status = normalizeStatus(item.status);
   const description = optionalText(item.description);
