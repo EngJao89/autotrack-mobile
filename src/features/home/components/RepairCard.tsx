@@ -1,15 +1,17 @@
 import { View } from 'react-native';
 
 import { Badge, Button, Card, Text } from '@/components/ui';
-import type { Maintenance, MaintenanceStatus, Vehicle } from '@/services/api';
+import type { Maintenance, MaintenanceStatus } from '@/services/api';
 import { useAppTheme } from '@/theme';
 
 import { formatCostCents } from '../lib/detailFormat';
 import { allowedTransitions, repairTitle, statusLabel } from '../lib/kanban';
 
+import type { RepairVehicleOption } from './CreateRepairForm';
+
 type RepairCardProps = {
   item: Maintenance;
-  vehicle?: Vehicle;
+  vehicle?: RepairVehicleOption;
   showVehicle: boolean;
   busy?: boolean;
   /** Who last updated the repair (ATP-60). */

@@ -1,15 +1,21 @@
 import { ScrollView, View } from 'react-native';
 
 import { Badge, Button, Text } from '@/components/ui';
-import type { RepairEstimate, RepairEstimateStatus, Vehicle } from '@/services/api';
+import type { RepairEstimate, RepairEstimateStatus } from '@/services/api';
 import { useAppTheme } from '@/theme';
 
 import { categoryLabel, estimateStatusLabel, formatCentsBRL } from '../lib/format';
 import { allowedEstimateTransitions } from '../lib/status';
 
+type EstimateVehicleOption = {
+  brand: string;
+  model: string;
+  year?: number | null;
+};
+
 type EstimateDetailProps = {
   estimate: RepairEstimate;
-  vehicle?: Vehicle;
+  vehicle?: EstimateVehicleOption;
   busy?: boolean;
   onChangeStatus: (next: RepairEstimateStatus) => void;
   onClose: () => void;

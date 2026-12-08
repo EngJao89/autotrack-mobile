@@ -2,17 +2,21 @@ import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Badge, Button, Divider, Text } from '@/components/ui';
-import type { Maintenance, Vehicle } from '@/services/api';
+import type { Maintenance } from '@/services/api';
 import { useAppTheme } from '@/theme';
 
 import { buildMaintenanceDetailRows } from '../lib/detailFormat';
 import { statusLabel } from '../lib/kanban';
 
+import type { RepairVehicleOption } from './CreateRepairForm';
+
 type RepairDetailProps = {
   item: Maintenance;
-  vehicle?: Vehicle;
+  vehicle?: RepairVehicleOption;
   createdByLabel?: string | null;
   updatedByLabel?: string | null;
+  /** When set, shows an action to update notes / service value (ATP-61). */
+  onEdit?: () => void;
   onClose: () => void;
 };
 
@@ -49,6 +53,7 @@ export function RepairDetail({
   vehicle,
   createdByLabel,
   updatedByLabel,
+  onEdit,
   onClose,
 }: RepairDetailProps) {
   const theme = useAppTheme();
@@ -98,7 +103,10 @@ export function RepairDetail({
         </Section>
       </ScrollView>
 
-      <Button label="Fechar" variant="secondary" onPress={onClose} />
+      <View style={{ gap: theme.spacing[8] }}>
+        {onEdit ? <Button label="Atualizar serviço" onPress={onEdit} /> : null}
+        <Button label="Fechar" variant="secondary" onPress={onClose} />
+      </View>
     </View>
   );
 }

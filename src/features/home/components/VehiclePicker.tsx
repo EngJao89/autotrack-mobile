@@ -1,16 +1,17 @@
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { Text } from '@/components/ui';
-import type { Vehicle } from '@/services/api';
 import { useAppTheme } from '@/theme';
 
+import type { RepairVehicleOption } from './CreateRepairForm';
+
 type VehiclePickerProps = {
-  vehicles: Vehicle[];
+  vehicles: RepairVehicleOption[];
   selectedVehicleId: string | null;
   onSelect: (vehicleId: string | null) => void;
 };
 
-function chipLabel(vehicle: Vehicle): string {
+function chipLabel(vehicle: RepairVehicleOption): string {
   return `${vehicle.brand} ${vehicle.model}`;
 }
 

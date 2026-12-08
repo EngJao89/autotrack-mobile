@@ -1,8 +1,8 @@
-import { MechanicLinksHomeScreen } from '@/features/mechanic-links';
+import { MechanicDashboardScreen } from './MechanicDashboardScreen';
 
 /**
- * Mechanic home (ATP-58 shell + ATP-60 link workflows).
+ * Mechanic home entry (ATP-58 shell + ATP-61 repair workflow).
  */
 export function MechanicHomeScreen() {
-  return <MechanicLinksHomeScreen />;
+  return <MechanicDashboardScreen />;
 }

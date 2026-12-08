@@ -9,6 +9,7 @@ export default function MechanicTabs() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
   const home = getTabIcon('mechanic-home');
+  const vehicles = getTabIcon('vehicles');
   const profile = getTabIcon('profile');
 
   return (
@@ -20,6 +21,11 @@ export default function MechanicTabs() {
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{home.label}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={home.sf} md={home.md} />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="vehicles">
+        <NativeTabs.Trigger.Label>{vehicles.label}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={vehicles.sf} md={vehicles.md} />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="profile">

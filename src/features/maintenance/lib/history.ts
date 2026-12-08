@@ -1,6 +1,12 @@
-import type { Maintenance, MaintenanceStatus, Vehicle } from '@/services/api';
+import type { Maintenance, MaintenanceStatus } from '@/services/api';
 
 export const NOT_INFORMED = 'Não informado';
+
+type VehicleLabelSource = {
+  brand: string;
+  model: string;
+  year?: number | null;
+};
 
 /**
  * Criterion for “manutenção realizada” (ATP-46).
@@ -46,7 +52,7 @@ export function formatMaintenanceCost(cents: number | null | undefined): string 
   });
 }
 
-export function formatMaintenanceVehicleLabel(vehicle: Vehicle | undefined): string {
+export function formatMaintenanceVehicleLabel(vehicle: VehicleLabelSource | undefined): string {
   if (!vehicle) return NOT_INFORMED;
   const name = `${vehicle.brand} ${vehicle.model}`.trim();
   const parts = [name || null, vehicle.year ? String(vehicle.year) : null].filter(Boolean);
@@ -98,7 +104,7 @@ export type MaintenanceHistoryCardModel = {
 
 export function toMaintenanceHistoryCard(
   item: Maintenance,
-  vehicle?: Vehicle,
+  vehicle?: VehicleLabelSource,
   actors?: { createdByLabel?: string | null; updatedByLabel?: string | null }
 ): MaintenanceHistoryCardModel {
   return {

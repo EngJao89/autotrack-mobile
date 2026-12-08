@@ -20,8 +20,10 @@ type DraftItem = {
   unitPriceReais: string;
 };
 
+type EstimateVehicleOption = Pick<Vehicle, 'id' | 'brand' | 'model' | 'year'>;
+
 type CreateEstimateFormProps = {
-  vehicles: Vehicle[];
+  vehicles: EstimateVehicleOption[];
   preferredVehicleId: string | null;
   submitting: boolean;
   onSubmit: (vehicleId: string, body: CreateRepairEstimateInput) => Promise<void>;
