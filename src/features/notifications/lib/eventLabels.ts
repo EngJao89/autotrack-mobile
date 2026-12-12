@@ -11,7 +11,7 @@ const EVENT_LABELS: Record<string, string> = {
   ESTIMATE_FINALIZED: 'Orçamento finalizado',
 };
 
-/** Human label for preference rows and filters (ATP-65 catalog). */
+/** Human label for preference rows and filters (ATP-69 catalog). */
 export function notificationEventLabel(eventType: NotificationEventType): string {
   return EVENT_LABELS[eventType] ?? String(eventType);
 }

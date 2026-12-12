@@ -1,5 +1,5 @@
 /**
- * Caixa de notificações e preferências (ATP-65).
+ * Caixa de notificações e preferências (ATP-69).
  * Produzidas pelo serviço de envio (ATP-64); este módulo só lê/marca/configura.
  */
 

@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Switch, View } from 'react-native';
+import { Linking, Switch, View } from 'react-native';
 
 import { Button, Card, Loading, Screen, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
@@ -13,13 +13,15 @@ import {
 import { useAppTheme } from '@/theme';
 
 import { notificationEventLabel } from '../lib/eventLabels';
+import { applyPreferencePatchLocally } from '../lib/preferencesPatch';
+import { pushPermissionStatusLabel, shouldOfferOpenSettings } from '../lib/pushPermissionCopy';
 import { registerForPushNotificationsAsync } from '../lib/registerForPush';
 import { useNotificationsStore } from '../store/notificationsStore';
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
 /**
- * Per-event in-app / push toggles (ATP-65) + Expo permission prompt for the push client.
+ * Per-event in-app / push toggles (ATP-69) + Expo permission prompt for the push client.
  */
 export function NotificationPreferencesScreen() {
   const theme = useAppTheme();
@@ -80,9 +82,10 @@ export function NotificationPreferencesScreen() {
       pushEnabled: patch.pushEnabled ?? item.pushEnabled,
     };
     setItems((list) =>
-      list.map((row) =>
-        row.eventType === item.eventType ? { ...row, ...next, isDefault: false } : row
-      )
+      applyPreferencePatchLocally(list, item.eventType, {
+        inAppEnabled: next.inAppEnabled,
+        pushEnabled: next.pushEnabled,
+      })
     );
     try {
       const response = await updateNotificationPreferences({ items: [next] });
@@ -124,6 +127,10 @@ export function NotificationPreferencesScreen() {
     }
   };
 
+  const openSystemSettings = () => {
+    void Linking.openSettings();
+  };
+
   if (profileStatus === 'idle' || profileStatus === 'loading' || loadState === 'loading') {
     return (
       <Screen>
@@ -131,6 +138,8 @@ export function NotificationPreferencesScreen() {
       </Screen>
     );
   }
+
+  const showOpenSettings = shouldOfferOpenSettings(pushPermission);
 
   return (
     <Screen scroll>
@@ -147,21 +156,40 @@ export function NotificationPreferencesScreen() {
         <Card elevated>
           <View style={{ gap: theme.spacing[12] }}>
             <Text variant="subtitle">Push neste aparelho</Text>
-            <Text variant="bodySmall" color="secondary">
-              Status: {pushPermission}
-              {expoPushToken ? ` · token obtido` : ''}
+            <Text
+              variant="bodySmall"
+              color="secondary"
+              accessibilityLiveRegion="polite"
+              testID="push-permission-status"
+            >
+              {pushPermissionStatusLabel(pushPermission)}
+              {expoPushToken ? ' · token obtido' : ''}
             </Text>
             {pushMessage ? (
               <Text variant="bodySmall" color="secondary" accessibilityLiveRegion="polite">
                 {pushMessage}
               </Text>
             ) : null}
+            {showOpenSettings ? (
+              <View style={{ gap: theme.spacing[8] }}>
+                <Text variant="bodySmall" color="secondary">
+                  As notificações push estão desativadas no sistema. Ative-as nas configurações do
+                  aparelho para receber alertas.
+                </Text>
+                <Button
+                  label="Abrir configurações"
+                  variant="secondary"
+                  onPress={openSystemSettings}
+                  testID="open-system-notification-settings"
+                />
+              </View>
+            ) : null}
             <Button
               label="Ativar notificações push"
               variant="secondary"
               onPress={() => void enablePush()}
               loading={pushBusy}
-              disabled={pushBusy || isMockProfile}
+              disabled={pushBusy || isMockProfile || showOpenSettings}
               testID="enable-push-notifications"
             />
           </View>

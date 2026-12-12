@@ -8,6 +8,7 @@ e este projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 
 ### Added
+- Central de notificações e preferências: inbox virtualizado com pull-to-refresh, limpeza do badge na troca de conta, atalho para configurações do sistema quando o push está negado, a11y e testes (`ATP-69`)
 - Separação explícita de ambientes development/production: `app.config.ts`, `eas.json`, validação fail-fast da API URL, reescrita Android Emulator (`10.0.2.2`), cleartext só em dev, badge `DEV` e docs (`ATP-70`, [docs/environments.md](docs/environments.md))
 
 ### Fixed

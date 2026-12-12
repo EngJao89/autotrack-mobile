@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
-import { useAuth } from '@/features/auth';
+import { useAuth, useSessionStore } from '@/features/auth';
 import { getUnreadNotificationCount } from '@/services/api';
 
 import { useUnreadCount } from './hooks/useUnreadCount';
@@ -33,16 +33,18 @@ function resourceFromData(data: Record<string, unknown> | undefined) {
  */
 export function PushNotificationsLifecycle() {
   const { status, profileStatus, isMockProfile } = useAuth();
+  const identityKey = useSessionStore((s) => s.identityKey);
   const setUnreadCount = useNotificationsStore((s) => s.setUnreadCount);
   const clear = useNotificationsStore((s) => s.clear);
   // Single mounted poller for badge sync (bell buttons only read the store).
   useUnreadCount();
 
+  // Clear badge/token on logout and mid identity-switch (session identityKey → null).
   useEffect(() => {
-    if (status !== 'authenticated') {
+    if (status !== 'authenticated' || identityKey == null) {
       clear();
     }
-  }, [status, clear]);
+  }, [status, identityKey, clear]);
 
   useEffect(() => {
     if (

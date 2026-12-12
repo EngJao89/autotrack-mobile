@@ -25,11 +25,14 @@ function formatRelative(iso: string): string {
 export function NotificationListItem({ item, onPress }: NotificationListItemProps) {
   const theme = useAppTheme();
   const unread = item.readAt == null;
+  const typeLabel = notificationEventLabel(item.type);
+  const readLabel = unread ? 'não lida' : 'lida';
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${item.title}. ${item.body}`}
+      accessibilityLabel={`${typeLabel}. ${item.title}. ${item.body}. ${readLabel}`}
+      accessibilityState={{ selected: unread }}
       onPress={() => onPress(item)}
       style={({ pressed }) => ({
         opacity: pressed ? theme.opacity.pressed : 1,
