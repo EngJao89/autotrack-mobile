@@ -13,9 +13,10 @@ Documento da **ATP-40**. Centraliza o consumo da `autotrack-api` e a integraçã
 
 | Variável | Papel |
 | --- | --- |
-| `EXPO_PUBLIC_API_URL` | Base da API **sem** `/v1` (ex.: `https://autotrack-api-5r68.onrender.com`) |
+| `EXPO_PUBLIC_API_URL` | Base da API **sem** `/v1` (dev: `http://localhost:3333` · prod: `https://autotrack-api-5r68.onrender.com`) |
 | `EXPO_PUBLIC_API_TIMEOUT_MS` | Timeout Axios (default `30000`) |
 | `EXPO_PUBLIC_API_MOCK` | Fallback explícito de perfil se a API falhar — **não** usar como sucesso silencioso |
+| `EXPO_PUBLIC_APP_ENV` / `APP_VARIANT` | Ambiente (ATP-70) — produção rejeita localhost; ver [environments.md](./environments.md) |
 
 Paths nos serviços já incluem o prefixo `/v1/…` (ex.: `/v1/health`, `/v1/vehicles`). Não coloque `/v1` no `baseURL`.
 

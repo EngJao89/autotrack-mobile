@@ -7,6 +7,9 @@ e este projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Added
+- Separação explícita de ambientes development/production: `app.config.ts`, `eas.json`, validação fail-fast da API URL, reescrita Android Emulator (`10.0.2.2`), cleartext só em dev, badge `DEV` e docs (`ATP-70`, [docs/environments.md](docs/environments.md))
+
 ### Fixed
 - Ícones do bottom tab passam a ser semânticos por destino (casa, carro, ferramenta, paleta) em vez de `explore.png` repetido (`ATP-45`)
 - Home deixa de chamar `/v1/estimates` (inexistente no deploy publicado) e usa só `/v1/vehicles` + `/v1/maintenances` para o kanban

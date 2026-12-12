@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 
+import { EnvironmentBadge } from '@/components/EnvironmentBadge';
 import { AuthGate, AuthProvider } from '@/features/auth';
 import { PushNotificationsLifecycle } from '@/features/notifications';
 import { AppThemeProvider } from '@/theme';
@@ -19,6 +20,7 @@ export default function RootLayout() {
             <Stack.Screen name="(mechanic)" />
           </Stack>
         </AuthGate>
+        <EnvironmentBadge />
       </AuthProvider>
     </AppThemeProvider>
   );

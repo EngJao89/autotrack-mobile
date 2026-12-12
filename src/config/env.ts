@@ -6,6 +6,12 @@
 import { Platform } from 'react-native';
 
 import {
+  resolveAppEnvironment,
+  rewriteLocalhostForAndroidEmulator,
+  validateApiUrl,
+  type AppEnvironment,
+} from './appEnvironment';
+import {
   getFirebaseConfigErrorMessage,
   validateFirebaseClientConfig,
   type FirebaseConfigIssue,
@@ -26,11 +32,30 @@ function readPositiveInt(value: string | undefined, fallback: number): number {
  * In Expo, `EXPO_PUBLIC_*` are inlined at bundle time — getters behave like constants in the app.
  */
 export const env = {
-  get appEnv(): string {
-    return readPublic(process.env.EXPO_PUBLIC_APP_ENV) || 'development';
+  get appEnv(): AppEnvironment {
+    return resolveAppEnvironment({
+      appVariant: process.env.APP_VARIANT,
+      appEnv: process.env.EXPO_PUBLIC_APP_ENV,
+      easBuildProfile: process.env.EAS_BUILD_PROFILE,
+    });
   },
+  get isDevelopment(): boolean {
+    return env.appEnv === 'development';
+  },
+  get isProduction(): boolean {
+    return env.appEnv === 'production';
+  },
+  /**
+   * Resolved API base URL (no trailing slash).
+   * Android Emulator rewrites localhost → 10.0.2.2 in development.
+   */
   get apiUrl(): string {
-    return readPublic(process.env.EXPO_PUBLIC_API_URL);
+    const configured = readPublic(process.env.EXPO_PUBLIC_API_URL);
+    const validated = validateApiUrl(configured, env.appEnv);
+    if (!validated.ok) {
+      return '';
+    }
+    return rewriteLocalhostForAndroidEmulator(validated.url, Platform.OS);
   },
   /**
    * Axios timeout for autotrack-api calls (ms).
@@ -39,9 +64,12 @@ export const env = {
   get apiTimeoutMs(): number {
     return readPositiveInt(process.env.EXPO_PUBLIC_API_TIMEOUT_MS, 30_000);
   },
-  /** When true, profile bootstrap uses a local mock if the API is unavailable. */
+  /**
+   * When true, profile bootstrap uses a local mock if the API is unavailable.
+   * Never implied by a missing URL — must be set explicitly.
+   */
   get apiMock(): boolean {
-    return (readPublic(process.env.EXPO_PUBLIC_API_MOCK) || 'true') === 'true';
+    return (readPublic(process.env.EXPO_PUBLIC_API_MOCK) || 'false') === 'true';
   },
   firebase: {
     get apiKey(): string {
@@ -76,6 +104,24 @@ export const env = {
     },
   },
 };
+
+/**
+ * Fail-fast check for API URL + environment pairing (ATP-70).
+ * Throws a clear Error — never falls back to another environment or mocks.
+ */
+export function assertApiEnvironmentConfigured(): void {
+  const raw = readPublic(process.env.EXPO_PUBLIC_API_URL);
+  const result = validateApiUrl(raw, env.appEnv);
+  if (!result.ok) {
+    throw new Error(result.message);
+  }
+}
+
+export function getApiEnvironmentError(): string | null {
+  const raw = readPublic(process.env.EXPO_PUBLIC_API_URL);
+  const result = validateApiUrl(raw, env.appEnv);
+  return result.ok ? null : result.message;
+}
 
 export function getFirebaseConfigIssues(): FirebaseConfigIssue[] {
   return validateFirebaseClientConfig(env.firebase);
