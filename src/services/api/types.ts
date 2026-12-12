@@ -310,3 +310,74 @@ export type UpdateMechanicProfileInput = {
   specialties?: string[] | null;
   description?: string | null;
 };
+
+/** Catálogo MVP de eventos (ATP-65 / `notification.constants.ts` na API). */
+export type NotificationEventType =
+  | 'MECHANIC_LINK_REQUESTED'
+  | 'MECHANIC_LINK_ACCEPTED'
+  | 'MECHANIC_LINK_REJECTED'
+  | 'MECHANIC_LINK_REVOKED'
+  | 'MAINTENANCE_CREATED'
+  | 'MAINTENANCE_UPDATED'
+  | 'ESTIMATE_CREATED'
+  | 'ESTIMATE_FINALIZED'
+  | string;
+
+export type NotificationResourceType =
+  'mechanic_link' | 'maintenance' | 'estimate' | 'vehicle' | string;
+
+export type NotificationResource = {
+  type: NotificationResourceType;
+  id: string;
+};
+
+/** Item público da caixa in-app (`NotificationResponseDto`). Sem actorId/idempotencyKey. */
+export type AppNotification = {
+  id: string;
+  type: NotificationEventType;
+  title: string;
+  body: string;
+  resource: NotificationResource | null;
+  createdAt: string;
+  readAt: string | null;
+};
+
+export type NotificationListResponse = {
+  items: AppNotification[];
+  nextCursor: string | null;
+};
+
+export type ListNotificationsQuery = {
+  limit?: number;
+  cursor?: string;
+  unreadOnly?: boolean;
+};
+
+export type UnreadCountResponse = {
+  unreadCount: number;
+};
+
+export type MarkAllReadResponse = {
+  markedCount: number;
+};
+
+export type NotificationPreference = {
+  eventType: NotificationEventType;
+  inAppEnabled: boolean;
+  pushEnabled: boolean;
+  isDefault: boolean;
+};
+
+export type NotificationPreferencesListResponse = {
+  items: NotificationPreference[];
+};
+
+export type UpdateNotificationPreferenceItem = {
+  eventType: NotificationEventType;
+  inAppEnabled: boolean;
+  pushEnabled: boolean;
+};
+
+export type UpdateNotificationPreferencesInput = {
+  items: UpdateNotificationPreferenceItem[];
+};

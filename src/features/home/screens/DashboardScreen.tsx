@@ -11,6 +11,7 @@ import {
   wasUpdatedByMechanic,
   type ActorDirectory,
 } from '@/features/mechanic-links';
+import { NotificationBellButton } from '@/features/notifications';
 import { CreateVehicleForm } from '@/features/vehicles';
 import {
   ApiError,
@@ -189,7 +190,10 @@ export function DashboardScreen() {
               Acompanhe reparos e manutenções dos seus veículos.
             </Text>
           </View>
-          <Button label="Sair" variant="secondary" onPress={() => void signOut()} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing[4] }}>
+            <NotificationBellButton />
+            <Button label="Sair" variant="secondary" onPress={() => void signOut()} />
+          </View>
         </View>
 
         {profileStatus === 'error' ? (

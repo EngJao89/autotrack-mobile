@@ -28,6 +28,7 @@ import {
   wasUpdatedByMechanic,
   type ActorDirectory,
 } from '@/features/mechanic-links';
+import { NotificationBellButton } from '@/features/notifications';
 import {
   ApiError,
   createVehicleMaintenance,
@@ -321,15 +322,25 @@ export function MechanicDashboardScreen() {
   return (
     <Screen scroll testID="mechanic-dashboard-screen">
       <View style={{ gap: theme.spacing[20], paddingVertical: theme.spacing[16] }}>
-        <View style={{ gap: theme.spacing[8] }}>
-          <Text variant="caption" color="brand" weight="semibold">
-            Conta de mecânico
-          </Text>
-          <Text variant="title">Olá{profile?.name ? `, ${profile.name}` : ''}</Text>
-          <Text variant="body" color="secondary">
-            Veja clientes vinculados, solicitações pendentes e atenda reparos nos veículos
-            liberados.
-          </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: theme.spacing[12],
+          }}
+        >
+          <View style={{ flex: 1, gap: theme.spacing[8] }}>
+            <Text variant="caption" color="brand" weight="semibold">
+              Conta de mecânico
+            </Text>
+            <Text variant="title">Olá{profile?.name ? `, ${profile.name}` : ''}</Text>
+            <Text variant="body" color="secondary">
+              Veja clientes vinculados, solicitações pendentes e atenda reparos nos veículos
+              liberados.
+            </Text>
+          </View>
+          <NotificationBellButton />
         </View>
 
         {isMockProfile ? (
