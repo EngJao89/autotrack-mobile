@@ -217,6 +217,12 @@ export function ProfileScreen() {
               />
             ) : null}
             <Button
+              label="Notificações"
+              variant="secondary"
+              onPress={() => router.push('/profile/notifications')}
+              testID="open-notifications"
+            />
+            <Button
               label="Gerenciar conta"
               variant="secondary"
               onPress={() => router.push('/profile/account')}

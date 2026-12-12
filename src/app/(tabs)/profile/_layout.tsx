@@ -8,6 +8,7 @@ export default function ProfileLayout() {
       <Stack.Screen name="account" />
       <Stack.Screen name="privacy" />
       <Stack.Screen name="links" />
+      <Stack.Screen name="notifications" />
     </Stack>
   );
 }
