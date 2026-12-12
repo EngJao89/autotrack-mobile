@@ -7,7 +7,7 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios';
 
-import { env } from '@/config/env';
+import { env, getApiEnvironmentError } from '@/config/env';
 
 import { ApiError, isAbortError, messageFromApiBody } from './errors';
 import { getCurrentIdToken } from './token';
@@ -114,9 +114,11 @@ function toApiError(error: unknown): ApiError {
 }
 
 function createClient(): AxiosInstance {
-  if (!env.apiUrl) {
+  const envError = getApiEnvironmentError();
+  if (envError || !env.apiUrl) {
     throw new ApiError(
-      'EXPO_PUBLIC_API_URL não configurada. Defina a URL da autotrack-api ou use o modo mock.',
+      envError ??
+        'EXPO_PUBLIC_API_URL não configurada. Defina a URL da autotrack-api para este ambiente.',
       0,
       null,
       { code: 'API_URL_MISSING' }

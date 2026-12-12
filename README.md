@@ -164,14 +164,24 @@ Use `npm run commit` para gerar a mensagem com Commitizen.
 Board Notion (Link Preview): [docs/notion-github.md](./docs/notion-github.md).  
 Consultar tasks / gerar branch: [docs/notion-task-workflow.md](./docs/notion-task-workflow.md).
 
+## Ambientes (ATP-70)
+
+| Ambiente | API | Comando |
+| --- | --- | --- |
+| Desenvolvimento | `http://localhost:3333` | `npm run start:dev` |
+| Produção | `https://autotrack-api-5r68.onrender.com` | `bunx eas-cli build --profile production` |
+
+Detalhes (package/bundle distintos, cleartext só em dev, fail-fast, Android `10.0.2.2`): [docs/environments.md](./docs/environments.md).
+
 ## Variáveis de ambiente
 
 | Variável | Descrição |
 | --- | --- |
-| `EXPO_PUBLIC_API_URL` | URL base da `autotrack-api` **sem** `/v1` (Render: `https://autotrack-api-5r68.onrender.com`) |
+| `APP_VARIANT` | Variante de build (`development` \| `production`) — identidade nativa no `app.config.ts` |
+| `EXPO_PUBLIC_APP_ENV` | Ambiente runtime (`development` \| `production`) |
+| `EXPO_PUBLIC_API_URL` | URL base da `autotrack-api` **sem** `/v1` (dev: localhost:3333 · prod: Render HTTPS) |
 | `EXPO_PUBLIC_API_TIMEOUT_MS` | Timeout Axios em ms (default `30000`) |
-| `EXPO_PUBLIC_API_MOCK` | Fallback explícito de perfil se a API falhar (`false` contra API real) |
-| `EXPO_PUBLIC_APP_ENV` | Ambiente (`development`, `staging`, `production`) |
+| `EXPO_PUBLIC_API_MOCK` | Fallback explícito de perfil se a API falhar (`false` por padrão) |
 
 Somente variáveis com prefixo `EXPO_PUBLIC_` ficam disponíveis no cliente Expo. Segredos administrativos (service accounts, chaves privadas) **não** pertencem a este repositório.
 
