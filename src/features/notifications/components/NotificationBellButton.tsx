@@ -11,7 +11,7 @@ type NotificationBellButtonProps = {
 };
 
 /**
- * Header cue for the in-app notification inbox (ATP-65).
+ * Header cue for the in-app notification inbox (ATP-69).
  */
 export function NotificationBellButton({
   testID = 'open-notifications',

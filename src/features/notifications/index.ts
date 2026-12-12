@@ -1,5 +1,5 @@
 /**
- * Public API of the notifications feature (ATP-64 push client + ATP-65 inbox).
+ * Public API of the notifications feature (ATP-69 inbox/preferences + ATP-64 push client).
  * External modules must import only from `@/features/notifications`.
  */
 

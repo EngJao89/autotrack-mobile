@@ -17,8 +17,9 @@ const INITIAL = {
 };
 
 /**
- * Lightweight client cache for badge + push token (ATP-65 / Expo push client).
+ * Lightweight client cache for badge + push token (ATP-69 / Expo push client).
  * Inbox list stays in screen state; this store is for cross-screen cues.
+ * Cleared on logout and identity switch via PushNotificationsLifecycle.
  */
 export const useNotificationsStore = create<NotificationsState>((set) => ({
   ...INITIAL,
