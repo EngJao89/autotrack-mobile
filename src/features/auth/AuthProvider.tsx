@@ -15,6 +15,10 @@ import { getFirebaseSetupMessage, isFirebaseConfigured } from '@/config/env';
 import { ApiError, cancelPendingApiRequests } from '@/services/api/client';
 import { deleteCurrentUser, updateCurrentUser } from '@/services/api/users';
 import { getFirebaseAuth } from '@/services/firebase';
+import {
+  clearLocalPushDeviceRegistration,
+  unregisterLocalPushDeviceOnLogout,
+} from '@/services/pushDeviceLocal';
 
 import {
   AccountDeletionError,
@@ -251,12 +255,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     setError(null);
+    // Unregister push before cancelling requests / dropping the Firebase session (ATP-67).
+    try {
+      const idToken = firebaseUser ? await getIdToken(firebaseUser, false) : null;
+      await unregisterLocalPushDeviceOnLogout({ idToken });
+    } catch {
+      // Logout must proceed even if device unregister fails.
+    }
     cancelPendingApiRequests();
     useSessionStore.getState().clearSessionClientState();
     await authSignOut();
     setFirebaseUser(null);
     setStatus('unauthenticated');
-  }, []);
+  }, [firebaseUser]);
 
   const refreshProfile = useCallback(async () => {
     if (!firebaseUser) return;
@@ -374,6 +385,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Success: no residual data, no usable token (the Firebase user no longer exists).
+    // Devices are CASCADE-deleted on the API; clear the local registration cache.
+    await clearLocalPushDeviceRegistration().catch(() => undefined);
     cancelPendingApiRequests();
     useSessionStore.getState().clearSessionClientState();
     setFirebaseUser(null);

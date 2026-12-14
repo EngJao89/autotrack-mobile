@@ -48,7 +48,7 @@ const INITIAL = {
 };
 
 /**
- * Lightweight client cache for badge + push token + deep-link queue (ATP-69 / ATP-68).
+ * Lightweight client cache for badge + push token + deep-link queue (ATP-69 / ATP-68 / ATP-67).
  * Inbox list stays in screen state; this store is for cross-screen cues.
  */
 export const useNotificationsStore = create<NotificationsState>((set, get) => ({

@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { pushPermissionStatusLabel, shouldOfferOpenSettings } from './pushPermissionCopy';
+import {
+  PUSH_PERMISSION_BENEFIT_COPY,
+  mapPushRegistrationFailureToPermission,
+  pushPermissionStatusLabel,
+  shouldOfferOpenSettings,
+} from './pushPermissionCopy';
 
 describe('pushPermissionCopy', () => {
   it('offers system settings only when permission is denied', () => {
@@ -16,5 +21,16 @@ describe('pushPermissionCopy', () => {
     assert.match(pushPermissionStatusLabel('granted'), /concedida/i);
     assert.match(pushPermissionStatusLabel('unavailable'), /indisponível/i);
     assert.match(pushPermissionStatusLabel('unknown'), /não verificada/i);
+  });
+
+  it('maps registration failures to store permission states', () => {
+    assert.equal(mapPushRegistrationFailureToPermission('permission_denied'), 'denied');
+    assert.equal(mapPushRegistrationFailureToPermission('permission_blocked'), 'denied');
+    assert.equal(mapPushRegistrationFailureToPermission('expo_go'), 'unavailable');
+    assert.equal(mapPushRegistrationFailureToPermission('not_device'), 'unavailable');
+  });
+
+  it('exposes benefit copy before the OS prompt', () => {
+    assert.match(PUSH_PERMISSION_BENEFIT_COPY, /alertas/i);
   });
 });
