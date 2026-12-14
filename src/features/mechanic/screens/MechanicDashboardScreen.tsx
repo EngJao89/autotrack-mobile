@@ -37,6 +37,8 @@ import {
   ApiError,
   createVehicleMaintenance,
   createVehicleRepairEstimate,
+  getMaintenance,
+  getRepairEstimate,
   listMaintenances,
   listMechanicLinks,
   listRepairEstimates,
@@ -215,12 +217,22 @@ export function MechanicDashboardScreen() {
     setSheet('estimate-detail');
   }, []);
 
+  const fetchMaintenanceForNotification = useCallback(
+    (id: string) =>
+      getMaintenance(id).then((item) => ({ ...item, status: normalizeStatus(item.status) })),
+    []
+  );
+
+  const fetchEstimateForNotification = useCallback((id: string) => getRepairEstimate(id), []);
+
   usePendingNotificationSheet({
     enabled: loadState === 'ready' && !isMockProfile,
     repairs,
     estimates,
     onOpenMaintenance: openMaintenanceFromNotification,
     onOpenEstimate: openEstimateFromNotification,
+    fetchMaintenance: fetchMaintenanceForNotification,
+    fetchEstimate: fetchEstimateForNotification,
   });
 
   const onRedeem = async (inviteCode: string) => {
