@@ -7,6 +7,9 @@ e este projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Changed
+- Referência cruzada ao catálogo de eventos de push da API (`autotrack-api` ADR 0008 / ATP-62) no índice de ADRs, ADR 0005 e [`docs/notifications-routing.md`](docs/notifications-routing.md)
+
 ### Added
 - Tratamento de notificações por papel: cold start/background/foreground, deep link pós-login, gate de papel/conta, probe de acesso, badge, refresh de dashboard e testes (`ATP-68`, [docs/notifications-routing.md](docs/notifications-routing.md))
 - Credenciais e builds para push remoto: ADR Expo Push API, `EXPO_PUBLIC_EAS_PROJECT_ID` + `GOOGLE_SERVICES_JSON` no `app.config.ts`, perfil EAS development com APK, guia FCM V1/APNs/Render e limitação iOS (`ATP-66`, [docs/push-credentials.md](docs/push-credentials.md), [ADR 0005](docs/adr/0005-expo-push-api.md))
