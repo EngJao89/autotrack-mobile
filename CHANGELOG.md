@@ -8,6 +8,7 @@ e este projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 
 ### Added
+- Tratamento de notificações por papel: cold start/background/foreground, deep link pós-login, gate de papel/conta, probe de acesso, badge, refresh de dashboard e testes (`ATP-68`, [docs/notifications-routing.md](docs/notifications-routing.md))
 - Credenciais e builds para push remoto: ADR Expo Push API, `EXPO_PUBLIC_EAS_PROJECT_ID` + `GOOGLE_SERVICES_JSON` no `app.config.ts`, perfil EAS development com APK, guia FCM V1/APNs/Render e limitação iOS (`ATP-66`, [docs/push-credentials.md](docs/push-credentials.md), [ADR 0005](docs/adr/0005-expo-push-api.md))
 - Central de notificações e preferências: inbox virtualizado com pull-to-refresh, limpeza do badge na troca de conta, atalho para configurações do sistema quando o push está negado, a11y e testes (`ATP-69`)
 - Separação explícita de ambientes development/production: `app.config.ts`, `eas.json`, validação fail-fast da API URL, reescrita Android Emulator (`10.0.2.2`), cleartext só em dev, badge `DEV` e docs (`ATP-70`, [docs/environments.md](docs/environments.md))

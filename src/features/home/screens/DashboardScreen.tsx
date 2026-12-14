@@ -11,7 +11,11 @@ import {
   wasUpdatedByMechanic,
   type ActorDirectory,
 } from '@/features/mechanic-links';
-import { NotificationBellButton } from '@/features/notifications';
+import {
+  NotificationBellButton,
+  useNotificationDrivenReload,
+  usePendingNotificationSheet,
+} from '@/features/notifications';
 import { CreateVehicleForm } from '@/features/vehicles';
 import {
   ApiError,
@@ -111,6 +115,23 @@ export function DashboardScreen() {
       void reload();
     }, [profileStatus, isMockProfile, reload])
   );
+
+  const reloadFromPush = useCallback(() => {
+    void reload();
+  }, [reload]);
+
+  useNotificationDrivenReload(reloadFromPush, profileStatus === 'ready' && !isMockProfile);
+
+  const openMaintenanceFromNotification = useCallback((item: Maintenance) => {
+    setSelectedRepair(item);
+    setSheet('detail');
+  }, []);
+
+  usePendingNotificationSheet({
+    enabled: loadState === 'ready' && !isMockProfile,
+    repairs,
+    onOpenMaintenance: openMaintenanceFromNotification,
+  });
 
   const counts = useMemo(() => countByStatus(repairs), [repairs]);
   const groups = useMemo(() => groupByStatus(repairs), [repairs]);

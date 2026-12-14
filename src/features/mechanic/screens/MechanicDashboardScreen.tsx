@@ -28,7 +28,11 @@ import {
   wasUpdatedByMechanic,
   type ActorDirectory,
 } from '@/features/mechanic-links';
-import { NotificationBellButton } from '@/features/notifications';
+import {
+  NotificationBellButton,
+  useNotificationDrivenReload,
+  usePendingNotificationSheet,
+} from '@/features/notifications';
 import {
   ApiError,
   createVehicleMaintenance,
@@ -194,6 +198,30 @@ export function MechanicDashboardScreen() {
       };
     }, [profileStatus, isMockProfile, reload])
   );
+
+  const reloadFromPush = useCallback(() => {
+    void reload();
+  }, [reload]);
+
+  useNotificationDrivenReload(reloadFromPush, profileStatus === 'ready' && !isMockProfile);
+
+  const openMaintenanceFromNotification = useCallback((item: Maintenance) => {
+    setSelectedRepair(item);
+    setSheet('detail');
+  }, []);
+
+  const openEstimateFromNotification = useCallback((item: RepairEstimate) => {
+    setSelectedEstimate(item);
+    setSheet('estimate-detail');
+  }, []);
+
+  usePendingNotificationSheet({
+    enabled: loadState === 'ready' && !isMockProfile,
+    repairs,
+    estimates,
+    onOpenMaintenance: openMaintenanceFromNotification,
+    onOpenEstimate: openEstimateFromNotification,
+  });
 
   const onRedeem = async (inviteCode: string) => {
     if (redeeming) return;
