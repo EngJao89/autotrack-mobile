@@ -7,8 +7,8 @@ Push e toques na caixa levam o usuário/mecânico à tela certa **dentro do grup
 | Estado | Comportamento |
 | --- | --- |
 | **Foreground** | Banner/som/lista (`setNotificationHandler`); atualiza contador + badge; `dataRefreshNonce` recarrega dashboard |
-| **Background** | Toque → fila `pendingNotificationOpen` → flush após sessão pronta |
-| **Cold start** | `getLastNotificationResponseAsync` na montagem; destino guardado se ainda não autenticado |
+| **Background** | Toque → fila `pendingNotificationOpen` → flush após sessão pronta **e** escolha de papel concluída |
+| **Cold start** | `getLastNotificationResponseAsync` na montagem; destino guardado se ainda não autenticado / até sair de `choose-role` |
 
 ## Roteamento
 
@@ -16,8 +16,8 @@ Push e toques na caixa levam o usuário/mecânico à tela certa **dentro do grup
 | --- | --- | --- |
 | `mechanic_link` | `/(tabs)/profile/links/[id]` | `/(mechanic)/profile/links/[id]` |
 | `vehicle` | `/(tabs)/vehicles/[vehicleId]` | `/(mechanic)/vehicles/[vehicleId]` |
-| `maintenance` | Home + sheet detalhe | Home + sheet detalhe |
-| `estimate` | Caixa (sem sheet) | Home + sheet orçamento |
+| `maintenance` | Home + sheet detalhe (fetch por id se filtro de veículo ocultar a linha) | Home + sheet detalhe |
+| `estimate` | Caixa (sem sheet) | Home + sheet orçamento (fetch por id se filtro ocultar) |
 | desconhecido / sem recurso | Caixa do papel | Caixa do papel |
 
 ## Segurança

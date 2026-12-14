@@ -21,6 +21,7 @@ import {
   ApiError,
   createVehicle,
   createVehicleMaintenance,
+  getMaintenance,
   listMaintenances,
   listMechanicLinks,
   listVehicles,
@@ -127,10 +128,17 @@ export function DashboardScreen() {
     setSheet('detail');
   }, []);
 
+  const fetchMaintenanceForNotification = useCallback(
+    (id: string) =>
+      getMaintenance(id).then((item) => ({ ...item, status: normalizeStatus(item.status) })),
+    []
+  );
+
   usePendingNotificationSheet({
     enabled: loadState === 'ready' && !isMockProfile,
     repairs,
     onOpenMaintenance: openMaintenanceFromNotification,
+    fetchMaintenance: fetchMaintenanceForNotification,
   });
 
   const counts = useMemo(() => countByStatus(repairs), [repairs]);
