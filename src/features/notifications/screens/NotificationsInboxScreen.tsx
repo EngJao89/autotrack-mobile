@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
-import { useAuth } from '@/features/auth';
+import { appRoleFromProfile, useAuth } from '@/features/auth';
 import {
   ApiError,
   getUnreadNotificationCount,
@@ -21,7 +21,8 @@ import {
   markAllNotificationsLocally,
   replaceNotificationItem,
 } from '../lib/inboxList';
-import { hrefForNotification } from '../lib/navigateFromNotification';
+import { openNotificationNavigation } from '../lib/openNotificationNavigation';
+import { parseNotificationData } from '../lib/parseNotificationData';
 import { useNotificationsStore } from '../store/notificationsStore';
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error';
@@ -34,8 +35,9 @@ const PAGE_SIZE = 20;
  */
 export function NotificationsInboxScreen() {
   const theme = useAppTheme();
-  const { profileStatus, isMockProfile } = useAuth();
+  const { profile, profileStatus, isMockProfile } = useAuth();
   const setUnreadCount = useNotificationsStore((s) => s.setUnreadCount);
+  const setPendingSheetOpen = useNotificationsStore((s) => s.setPendingSheetOpen);
 
   const [items, setItems] = useState<AppNotification[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -108,6 +110,8 @@ export function NotificationsInboxScreen() {
   );
 
   const onOpen = async (item: AppNotification) => {
+    if (!profile) return;
+
     if (item.readAt == null) {
       try {
         const updated = await markNotificationRead(item.id);
@@ -117,7 +121,26 @@ export function NotificationsInboxScreen() {
         // Navigation still proceeds — read state can sync on next refresh.
       }
     }
-    router.push(hrefForNotification(item));
+
+    const role = appRoleFromProfile(profile);
+    const parsed = parseNotificationData({
+      resourceType: item.resource?.type,
+      resourceId: item.resource?.id,
+      eventType: item.type,
+      notificationId: item.id,
+    });
+
+    await openNotificationNavigation({
+      parsed,
+      responseKey: `inbox:${item.id}`,
+      role,
+      profileUserId: profile.id,
+      lastHandledResponseKey: null,
+      navigate: (href) => router.push(href),
+      onSheet: (sheet) => setPendingSheetOpen(sheet),
+      markHandled: () => undefined,
+      dedupe: false,
+    });
   };
 
   const onMarkAll = async () => {

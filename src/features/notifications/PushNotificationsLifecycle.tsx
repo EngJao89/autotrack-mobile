@@ -1,13 +1,14 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 
-import { useAuth, useSessionStore } from '@/features/auth';
+import { appRoleFromProfile, useAuth, useSessionStore } from '@/features/auth';
 import { getUnreadNotificationCount } from '@/services/api';
 
 import { useUnreadCount } from './hooks/useUnreadCount';
-import { hrefForNotificationResource } from './lib/navigateFromNotification';
+import { openNotificationNavigation } from './lib/openNotificationNavigation';
+import { notificationResponseKey, parseNotificationData } from './lib/parseNotificationData';
 import { useNotificationsStore } from './store/notificationsStore';
 
 Notifications.setNotificationHandler({
@@ -19,33 +20,98 @@ Notifications.setNotificationHandler({
   }),
 });
 
-function resourceFromData(data: Record<string, unknown> | undefined) {
-  if (!data) return null;
-  const type = typeof data.resourceType === 'string' ? data.resourceType : null;
-  const id = typeof data.resourceId === 'string' ? data.resourceId : null;
-  if (!type || !id) return null;
-  return { type, id };
+function syncAppIconBadge(count: number) {
+  if (Platform.OS === 'web') return;
+  void Notifications.setBadgeCountAsync(Math.max(0, count)).catch(() => undefined);
 }
 
 /**
- * Wires foreground handler + tap/receive listeners after auth.
- * OS permission prompt stays user-driven (preferências); does not invent a devices API.
+ * Foreground banner/sound, tap (background + cold start), role-aware navigation,
+ * pending open after login, unread badge sync (ATP-68).
  */
 export function PushNotificationsLifecycle() {
-  const { status, profileStatus, isMockProfile } = useAuth();
+  const { status, profile, profileStatus, isMockProfile } = useAuth();
   const identityKey = useSessionStore((s) => s.identityKey);
   const setUnreadCount = useNotificationsStore((s) => s.setUnreadCount);
-  const clear = useNotificationsStore((s) => s.clear);
+  const clearSessionCues = useNotificationsStore((s) => s.clearSessionCues);
+  const queueNotificationOpen = useNotificationsStore((s) => s.queueNotificationOpen);
+  const clearPendingNotificationOpen = useNotificationsStore((s) => s.clearPendingNotificationOpen);
+  const markResponseHandled = useNotificationsStore((s) => s.markResponseHandled);
+  const bumpDataRefresh = useNotificationsStore((s) => s.bumpDataRefresh);
+  const setPendingSheetOpen = useNotificationsStore((s) => s.setPendingSheetOpen);
+  const pendingNotificationOpen = useNotificationsStore((s) => s.pendingNotificationOpen);
+  const lastHandledResponseKey = useNotificationsStore((s) => s.lastHandledResponseKey);
+  const unreadCount = useNotificationsStore((s) => s.unreadCount);
+
+  const wasAuthenticatedRef = useRef(false);
+  const openingRef = useRef(false);
+
   // Single mounted poller for badge sync (bell buttons only read the store).
   useUnreadCount();
 
-  // Clear badge/token on logout and mid identity-switch (session identityKey → null).
   useEffect(() => {
-    if (status !== 'authenticated' || identityKey == null) {
-      clear();
-    }
-  }, [status, identityKey, clear]);
+    syncAppIconBadge(unreadCount);
+  }, [unreadCount]);
 
+  // Drop session cues on logout; keep cold-start pending until a real logout.
+  useEffect(() => {
+    if (status === 'authenticated' && identityKey != null) {
+      wasAuthenticatedRef.current = true;
+      return;
+    }
+
+    clearSessionCues({ dropPendingOpen: wasAuthenticatedRef.current });
+    if (wasAuthenticatedRef.current) {
+      wasAuthenticatedRef.current = false;
+    }
+  }, [status, identityKey, clearSessionCues]);
+
+  const enqueueFromResponse = (response: Notifications.NotificationResponse | null) => {
+    if (!response) return;
+    if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+
+    const data = response.notification.request.content.data as Record<string, unknown> | undefined;
+    const parsed = parseNotificationData(data);
+    const responseKey = notificationResponseKey({
+      notificationId: parsed.notificationId,
+      identifier: response.notification.request.identifier,
+      date: response.notification.date,
+    });
+
+    queueNotificationOpen({ ...parsed, responseKey });
+  };
+
+  // Cold start: capture the tap that launched the app (before auth is ready).
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+
+    let cancelled = false;
+    void (async () => {
+      const last = await Notifications.getLastNotificationResponseAsync();
+      if (cancelled || !last) return;
+      enqueueFromResponse(last);
+      await Notifications.clearLastNotificationResponseAsync().catch(() => undefined);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // Intentionally once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cold start capture
+  }, []);
+
+  // Background / foreground taps while running.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+
+    const sub = Notifications.addNotificationResponseReceivedListener((event) => {
+      enqueueFromResponse(event);
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stable queue helper
+  }, []);
+
+  // Foreground receive: refresh unread + signal lists/dashboard.
   useEffect(() => {
     if (
       status !== 'authenticated' ||
@@ -57,25 +123,66 @@ export function PushNotificationsLifecycle() {
     }
 
     const received = Notifications.addNotificationReceivedListener(() => {
+      bumpDataRefresh();
       void getUnreadNotificationCount()
-        .then(({ unreadCount }) => setUnreadCount(unreadCount))
+        .then(({ unreadCount: next }) => setUnreadCount(next))
         .catch(() => undefined);
     });
 
-    const response = Notifications.addNotificationResponseReceivedListener((event) => {
-      const data = event.notification.request.content.data as Record<string, unknown> | undefined;
-      const resource = resourceFromData(data);
-      router.push(hrefForNotificationResource(resource));
-      void getUnreadNotificationCount()
-        .then(({ unreadCount }) => setUnreadCount(unreadCount))
-        .catch(() => undefined);
-    });
+    return () => received.remove();
+  }, [status, profileStatus, isMockProfile, setUnreadCount, bumpDataRefresh]);
 
-    return () => {
-      received.remove();
-      response.remove();
-    };
-  }, [status, profileStatus, isMockProfile, setUnreadCount]);
+  // Flush queued open when the session can navigate safely.
+  useEffect(() => {
+    if (
+      status !== 'authenticated' ||
+      profileStatus !== 'ready' ||
+      !profile ||
+      isMockProfile ||
+      Platform.OS === 'web' ||
+      !pendingNotificationOpen ||
+      openingRef.current
+    ) {
+      return;
+    }
+
+    const pending = pendingNotificationOpen;
+    const role = appRoleFromProfile(profile);
+    openingRef.current = true;
+
+    void openNotificationNavigation({
+      parsed: pending,
+      responseKey: pending.responseKey,
+      role,
+      profileUserId: profile.id,
+      lastHandledResponseKey,
+      navigate: (href) => {
+        router.push(href);
+      },
+      onSheet: (sheet) => setPendingSheetOpen(sheet),
+      markHandled: markResponseHandled,
+    })
+      .catch(() => {
+        clearPendingNotificationOpen();
+      })
+      .finally(() => {
+        openingRef.current = false;
+        void getUnreadNotificationCount()
+          .then(({ unreadCount: next }) => setUnreadCount(next))
+          .catch(() => undefined);
+      });
+  }, [
+    status,
+    profileStatus,
+    profile,
+    isMockProfile,
+    pendingNotificationOpen,
+    lastHandledResponseKey,
+    markResponseHandled,
+    setPendingSheetOpen,
+    setUnreadCount,
+    clearPendingNotificationOpen,
+  ]);
 
   return null;
 }

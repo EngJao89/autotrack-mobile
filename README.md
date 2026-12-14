@@ -4,7 +4,7 @@ Aplicativo mobile do **AutoTrack** — acompanhamento de veículos e manutençõ
 
 Este repositório é a base do app cliente (Expo / React Native / TypeScript). Ele consome a API backend [`autotrack-api`](https://github.com/EngJao89/autotrack-api).
 
-> **Status:** `Unreleased`. Escopo do MVP: [docs/mvp-scope.md](./docs/mvp-scope.md). Arquitetura feature-first: [docs/architecture.md](./docs/architecture.md). Estado (Zustand): [docs/state-management.md](./docs/state-management.md). Decisões (ADR): [docs/adr/README.md](./docs/adr/README.md). Design System e auth: [docs/design-system.md](./docs/design-system.md), [docs/auth.md](./docs/auth.md). Push / EAS: [docs/push-credentials.md](./docs/push-credentials.md).  
+> **Status:** `Unreleased`. Escopo do MVP: [docs/mvp-scope.md](./docs/mvp-scope.md). Arquitetura feature-first: [docs/architecture.md](./docs/architecture.md). Estado (Zustand): [docs/state-management.md](./docs/state-management.md). Decisões (ADR): [docs/adr/README.md](./docs/adr/README.md). Design System e auth: [docs/design-system.md](./docs/design-system.md), [docs/auth.md](./docs/auth.md). Push / EAS: [docs/push-credentials.md](./docs/push-credentials.md). Navegação de notificações: [docs/notifications-routing.md](./docs/notifications-routing.md).  
 > Fronteira API ↔ Mobile (canônica na API, ATP-13): [autotrack-api `docs/api-mobile-boundary.md`](https://github.com/EngJao89/autotrack-api/blob/master/docs/api-mobile-boundary.md).
 
 ## Stack inicial
@@ -245,6 +245,7 @@ Política: timeout configurável; 401 com no máximo uma renovação de token; l
 | ✅ ATP-45 | Ícones do bottom tab por destino (`docs/bottom-tab-icons.md`) |
 | Planejado | Features Mobile: perfil, CRUD completo de manutenções |
 | ✅ ATP-66 | Credenciais/builds push: Expo Push API, FCM V1/EAS, docs (`docs/push-credentials.md`) |
+| ✅ ATP-68 | Notificações → tela correta por papel (cold start, gate, badge) |
 | Planejado | CI/CD completo e publicação nas stores |
 
 ## Licença
