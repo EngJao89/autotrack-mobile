@@ -4,7 +4,7 @@ Aplicativo mobile do **AutoTrack** — acompanhamento de veículos e manutençõ
 
 Este repositório é a base do app cliente (Expo / React Native / TypeScript). Ele consome a API backend [`autotrack-api`](https://github.com/EngJao89/autotrack-api).
 
-> **Status:** `Unreleased`. Escopo do MVP: [docs/mvp-scope.md](./docs/mvp-scope.md). Arquitetura feature-first: [docs/architecture.md](./docs/architecture.md). Estado (Zustand): [docs/state-management.md](./docs/state-management.md). Decisões (ADR): [docs/adr/README.md](./docs/adr/README.md). Design System e auth: [docs/design-system.md](./docs/design-system.md), [docs/auth.md](./docs/auth.md).  
+> **Status:** `Unreleased`. Escopo do MVP: [docs/mvp-scope.md](./docs/mvp-scope.md). Arquitetura feature-first: [docs/architecture.md](./docs/architecture.md). Estado (Zustand): [docs/state-management.md](./docs/state-management.md). Decisões (ADR): [docs/adr/README.md](./docs/adr/README.md). Design System e auth: [docs/design-system.md](./docs/design-system.md), [docs/auth.md](./docs/auth.md). Push / EAS: [docs/push-credentials.md](./docs/push-credentials.md).  
 > Fronteira API ↔ Mobile (canônica na API, ATP-13): [autotrack-api `docs/api-mobile-boundary.md`](https://github.com/EngJao89/autotrack-api/blob/master/docs/api-mobile-boundary.md).
 
 ## Stack inicial
@@ -182,8 +182,12 @@ Detalhes (package/bundle distintos, cleartext só em dev, fail-fast, Android `10
 | `EXPO_PUBLIC_API_URL` | URL base da `autotrack-api` **sem** `/v1` (dev: localhost:3333 · prod: Render HTTPS) |
 | `EXPO_PUBLIC_API_TIMEOUT_MS` | Timeout Axios em ms (default `30000`) |
 | `EXPO_PUBLIC_API_MOCK` | Fallback explícito de perfil se a API falhar (`false` por padrão) |
+| `EXPO_PUBLIC_EAS_PROJECT_ID` | UUID do projeto EAS (público) para Expo Push Token |
+| `GOOGLE_SERVICES_JSON` | Path / file env do `google-services.json` (Android FCM; não versionar) |
 
 Somente variáveis com prefixo `EXPO_PUBLIC_` ficam disponíveis no cliente Expo. Segredos administrativos (service accounts, chaves privadas) **não** pertencem a este repositório.
+
+Push remoto (FCM V1, APNs, development build, testes, segredos Render): [docs/push-credentials.md](./docs/push-credentials.md).
 
 ## Segurança
 
@@ -191,6 +195,7 @@ Somente variáveis com prefixo `EXPO_PUBLIC_` ficam disponíveis no cliente Expo
 - Use `.env.example` apenas com **nomes** de variáveis.
 - `app.json` / config Expo não devem conter segredos.
 - Credenciais Firebase administrativas ficam exclusivamente no backend (`autotrack-api`).
+- Credenciais FCM V1 / APNs ficam no EAS (`eas credentials`); `EXPO_ACCESS_TOKEN` (envio) só no Render quando habilitado.
 
 O `.gitignore` já cobre `node_modules`, caches Expo/Metro, pastas nativas geradas, arquivos `.env*` (exceto `.env.example`) e artefatos sensíveis comuns.
 
@@ -239,7 +244,8 @@ Política: timeout configurável; 401 com no máximo uma renovação de token; l
 | ✅ ATP-46 | Histórico de manutenções em cards (`docs/maintenance-history.md`) |
 | ✅ ATP-45 | Ícones do bottom tab por destino (`docs/bottom-tab-icons.md`) |
 | Planejado | Features Mobile: perfil, CRUD completo de manutenções |
-| Planejado | CI/CD, EAS Build e publicação nas stores |
+| ✅ ATP-66 | Credenciais/builds push: Expo Push API, FCM V1/EAS, docs (`docs/push-credentials.md`) |
+| Planejado | CI/CD completo e publicação nas stores |
 
 ## Licença
 

@@ -57,7 +57,7 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
       ok: false,
       reason: 'no_project_id',
       message:
-        'EAS projectId ausente — configure extra.eas.projectId para obter o Expo push token.',
+        'EAS projectId ausente — defina EXPO_PUBLIC_EAS_PROJECT_ID (ou extra.eas.projectId) para obter o Expo push token.',
     };
   }
 

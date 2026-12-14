@@ -67,6 +67,10 @@ Builds de desenvolvimento mostram um badge discreto `DEV` (`EnvironmentBadge`). 
 
 Hoje o mobile usa um único conjunto `EXPO_PUBLIC_FIREBASE_*`. Avaliar projetos Firebase distintos por ambiente (ou justificar um só) e garantir que o ID token de um ambiente só seja aceito pela API correspondente — decisão a registrar junto com a parte API desta task.
 
+## Push remoto (ATP-66)
+
+Push exige **development/production build** (não Expo Go), `EXPO_PUBLIC_EAS_PROJECT_ID`, FCM V1 no EAS e `GOOGLE_SERVICES_JSON` como variável de arquivo. iOS depende de Apple Developer (Android primeiro). Guia completo: [push-credentials.md](./push-credentials.md). Decisão de provedor: [ADR 0005](./adr/0005-expo-push-api.md).
+
 ## API (repositório `autotrack-api`)
 
 Escopo complementar (não neste repo):
