@@ -49,6 +49,12 @@ export {
   updateMyMechanicProfile,
 } from './mechanicProfiles';
 export {
+  deletePushDevice,
+  listPushDevices,
+  registerPushDevice,
+  unregisterPushDevice,
+} from './devices';
+export {
   getUnreadNotificationCount,
   listNotificationPreferences,
   listNotifications,
@@ -88,7 +94,11 @@ export type {
   NotificationPreferencesListResponse,
   NotificationResource,
   NotificationResourceType,
+  PushDevice,
+  PushDeviceListResponse,
+  PushDevicePlatform,
   RedeemMechanicInviteInput,
+  RegisterPushDeviceInput,
   RepairEstimate,
   RepairEstimateItem,
   RepairEstimateItemCategory,
@@ -97,6 +107,8 @@ export type {
   UnreadCountResponse,
   UpdateMaintenanceInput,
   UpdateMechanicProfileInput,
+  UnregisterPushDeviceInput,
+  UnregisterPushDeviceResponse,
   UpdateNotificationPreferenceItem,
   UpdateNotificationPreferencesInput,
   UpdateRepairEstimateInput,

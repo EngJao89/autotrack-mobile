@@ -14,8 +14,14 @@ import { useAppTheme } from '@/theme';
 
 import { notificationEventLabel } from '../lib/eventLabels';
 import { applyPreferencePatchLocally } from '../lib/preferencesPatch';
-import { pushPermissionStatusLabel, shouldOfferOpenSettings } from '../lib/pushPermissionCopy';
+import {
+  PUSH_PERMISSION_BENEFIT_COPY,
+  mapPushRegistrationFailureToPermission,
+  pushPermissionStatusLabel,
+  shouldOfferOpenSettings,
+} from '../lib/pushPermissionCopy';
 import { registerForPushNotificationsAsync } from '../lib/registerForPush';
+import { syncPushDeviceWithApi } from '../lib/syncPushDevice';
 import { useNotificationsStore } from '../store/notificationsStore';
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error';
@@ -66,7 +72,26 @@ export function NotificationPreferencesScreen() {
     useCallback(() => {
       if (profileStatus !== 'ready') return;
       void reload();
-    }, [profileStatus, reload])
+      // Refresh OS permission / token without prompting (contextual opt-in stays on the button).
+      void (async () => {
+        const result = await registerForPushNotificationsAsync({ requestPermission: false });
+        if (result.ok) {
+          setExpoPushToken(result.token);
+          setPushPermission('granted');
+        } else if (
+          result.reason === 'permission_denied' ||
+          result.reason === 'permission_blocked'
+        ) {
+          setPushPermission('denied');
+        } else if (
+          result.reason === 'web' ||
+          result.reason === 'not_device' ||
+          result.reason === 'expo_go'
+        ) {
+          setPushPermission('unavailable');
+        }
+      })();
+    }, [profileStatus, reload, setExpoPushToken, setPushPermission])
   );
 
   const patchItem = async (
@@ -105,21 +130,18 @@ export function NotificationPreferencesScreen() {
     setPushBusy(true);
     setPushMessage(null);
     try {
-      const result = await registerForPushNotificationsAsync();
+      const result = await registerForPushNotificationsAsync({ requestPermission: true });
       if (result.ok) {
         setExpoPushToken(result.token);
         setPushPermission('granted');
+        const registered = await syncPushDeviceWithApi(result.token);
         setPushMessage(
-          'Permissão concedida. O token Expo está pronto; o registro no backend depende do endpoint de dispositivos (ATP-64).'
+          registered
+            ? 'Notificações push ativadas neste aparelho.'
+            : 'Permissão concedida. O registro no servidor falhou temporariamente — vamos tentar de novo em segundo plano.'
         );
       } else {
-        setPushPermission(
-          result.reason === 'permission_denied'
-            ? 'denied'
-            : result.reason === 'web'
-              ? 'unavailable'
-              : 'unavailable'
-        );
+        setPushPermission(mapPushRegistrationFailureToPermission(result.reason));
         setPushMessage(result.message ?? `Não foi possível ativar push (${result.reason}).`);
       }
     } finally {
@@ -156,6 +178,9 @@ export function NotificationPreferencesScreen() {
         <Card elevated>
           <View style={{ gap: theme.spacing[12] }}>
             <Text variant="subtitle">Push neste aparelho</Text>
+            <Text variant="bodySmall" color="secondary">
+              {PUSH_PERMISSION_BENEFIT_COPY}
+            </Text>
             <Text
               variant="bodySmall"
               color="secondary"
@@ -189,7 +214,9 @@ export function NotificationPreferencesScreen() {
               variant="secondary"
               onPress={() => void enablePush()}
               loading={pushBusy}
-              disabled={pushBusy || isMockProfile || showOpenSettings}
+              disabled={
+                pushBusy || isMockProfile || showOpenSettings || pushPermission === 'granted'
+              }
               testID="enable-push-notifications"
             />
           </View>

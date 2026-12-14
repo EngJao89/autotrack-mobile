@@ -381,3 +381,37 @@ export type UpdateNotificationPreferenceItem = {
 export type UpdateNotificationPreferencesInput = {
   items: UpdateNotificationPreferenceItem[];
 };
+
+/** Plataforma do dispositivo para push (ATP-63 / ATP-67). */
+export type PushDevicePlatform = 'IOS' | 'ANDROID' | 'WEB';
+
+/** Dispositivo ativo retornado por `/v1/devices` (`DeviceResponseDto`). */
+export type PushDevice = {
+  id: string;
+  pushToken: string;
+  platform: PushDevicePlatform;
+  deviceId: string | null;
+  active: boolean;
+  lastUsedAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PushDeviceListResponse = {
+  items: PushDevice[];
+};
+
+export type RegisterPushDeviceInput = {
+  pushToken: string;
+  platform: PushDevicePlatform;
+  deviceId?: string;
+};
+
+export type UnregisterPushDeviceInput = {
+  pushToken?: string;
+  deviceId?: string;
+};
+
+export type UnregisterPushDeviceResponse = {
+  deactivated: number;
+};

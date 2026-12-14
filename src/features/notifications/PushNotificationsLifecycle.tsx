@@ -9,6 +9,13 @@ import { getUnreadNotificationCount } from '@/services/api';
 import { useUnreadCount } from './hooks/useUnreadCount';
 import { openNotificationNavigation } from './lib/openNotificationNavigation';
 import { notificationResponseKey, parseNotificationData } from './lib/parseNotificationData';
+import { mapPushRegistrationFailureToPermission } from './lib/pushPermissionCopy';
+import { registerForPushNotificationsAsync } from './lib/registerForPush';
+import {
+  hydratePushDeviceSyncState,
+  resetPushDeviceSyncState,
+  syncPushDeviceWithApi,
+} from './lib/syncPushDevice';
 import { useNotificationsStore } from './store/notificationsStore';
 
 Notifications.setNotificationHandler({
@@ -27,12 +34,15 @@ function syncAppIconBadge(count: number) {
 
 /**
  * Foreground banner/sound, tap (background + cold start), role-aware navigation,
- * pending open after login, unread badge sync (ATP-68).
+ * pending open after login, unread badge sync (ATP-68),
+ * silent push-token sync after login when permission is already granted (ATP-67).
  */
 export function PushNotificationsLifecycle() {
   const { status, profile, profileStatus, isMockProfile, pendingRoleSelection } = useAuth();
   const identityKey = useSessionStore((s) => s.identityKey);
   const setUnreadCount = useNotificationsStore((s) => s.setUnreadCount);
+  const setExpoPushToken = useNotificationsStore((s) => s.setExpoPushToken);
+  const setPushPermission = useNotificationsStore((s) => s.setPushPermission);
   const clearSessionCues = useNotificationsStore((s) => s.clearSessionCues);
   const queueNotificationOpen = useNotificationsStore((s) => s.queueNotificationOpen);
   const clearPendingNotificationOpen = useNotificationsStore((s) => s.clearPendingNotificationOpen);
@@ -65,8 +75,76 @@ export function PushNotificationsLifecycle() {
     clearSessionCues({ dropPendingOpen: wasAuthenticatedRef.current });
     if (wasAuthenticatedRef.current) {
       wasAuthenticatedRef.current = false;
+      resetPushDeviceSyncState();
     }
   }, [status, identityKey, clearSessionCues]);
+
+  // After login: obtain token only if permission already granted (no OS prompt), then register.
+  useEffect(() => {
+    if (
+      status !== 'authenticated' ||
+      profileStatus !== 'ready' ||
+      isMockProfile ||
+      pendingRoleSelection ||
+      Platform.OS === 'web'
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void (async () => {
+      await hydratePushDeviceSyncState();
+      if (cancelled) return;
+
+      const result = await registerForPushNotificationsAsync({ requestPermission: false });
+      if (cancelled) return;
+
+      if (!result.ok) {
+        setPushPermission(mapPushRegistrationFailureToPermission(result.reason));
+        return;
+      }
+
+      setExpoPushToken(result.token);
+      setPushPermission('granted');
+      // Force once per session so lastUsedAt stays fresh without spamming duplicates mid-session.
+      await syncPushDeviceWithApi(result.token, { force: true });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    status,
+    profileStatus,
+    isMockProfile,
+    pendingRoleSelection,
+    setExpoPushToken,
+    setPushPermission,
+  ]);
+
+  // Native device token rolled → refresh Expo push token and re-register with the API.
+  useEffect(() => {
+    if (
+      status !== 'authenticated' ||
+      profileStatus !== 'ready' ||
+      isMockProfile ||
+      Platform.OS === 'web'
+    ) {
+      return;
+    }
+
+    const sub = Notifications.addPushTokenListener(() => {
+      void (async () => {
+        const result = await registerForPushNotificationsAsync({ requestPermission: false });
+        if (!result.ok) return;
+        setExpoPushToken(result.token);
+        await syncPushDeviceWithApi(result.token, { force: true });
+      })();
+    });
+
+    return () => sub.remove();
+  }, [status, profileStatus, isMockProfile, setExpoPushToken]);
 
   const enqueueFromResponse = (response: Notifications.NotificationResponse | null) => {
     if (!response) return;
