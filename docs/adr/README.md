@@ -30,6 +30,7 @@ Numeração é **independente** por repositório. Referências cruzadas usam:
 | 0002 | Persistência de negócio na API (não no mobile) | Aceito | Transversal | [0002-persistence-owned-by-api.md](./0002-persistence-owned-by-api.md) |
 | 0003 | Fronteira API/Mobile: REST `/v1` e contratos | Aceito | Transversal | [0003-api-mobile-boundary.md](./0003-api-mobile-boundary.md) |
 | 0004 | Zustand para estado cliente compartilhado | Aceito | Mobile | [0004-zustand-client-state.md](./0004-zustand-client-state.md) |
+| 0005 | Expo Push API como provedor de envio de push | Aceito | Transversal | [0005-expo-push-api.md](./0005-expo-push-api.md) |
 
 ## Decisões transversais (outros repositórios)
 
