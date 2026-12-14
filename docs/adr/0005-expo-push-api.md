@@ -65,8 +65,8 @@ Push remoto no AutoTrack precisa funcionar em **development builds** e **produç
 - [Expo push notifications setup](https://docs.expo.dev/push-notifications/push-notifications-setup/)
 - [FCM V1 credentials](https://docs.expo.dev/push-notifications/fcm-credentials/)
 - [Sending notifications (Expo Push Service)](https://docs.expo.dev/push-notifications/sending-notifications/)
-- `autotrack-api` — `docs/push-devices.md` (ATP-63); serviço de envio (ATP-64)
-- Tarefas: ATP-66 (credenciais/builds), ATP-64 (cliente push mobile), ATP-63 (devices API)
+- `autotrack-api` — `docs/push-devices.md` (ATP-63); serviço de envio (ATP-64); catálogo de eventos [ADR 0008](https://github.com/EngJao89/autotrack-api/blob/master/docs/adr/0008-push-event-catalog.md) (ATP-62)
+- Tarefas: ATP-66 (credenciais/builds), ATP-64 (cliente push mobile), ATP-63 (devices API), ATP-62 (catálogo)
 
 ## Histórico
 

@@ -39,6 +39,7 @@ Numeração é **independente** por repositório. Referências cruzadas usam:
 | Identidade Firebase + perfil local | `autotrack-api` (ADR correspondente, quando existir) | [0001](./0001-firebase-identity-provider.md) |
 | PostgreSQL/Prisma e evolução SQLite | `autotrack-api` (fonte de verdade da persistência) | [0002](./0002-persistence-owned-by-api.md) |
 | REST `/v1`, OpenAPI, responsabilidades | Ambos; contratos de integração no mobile em [0003](./0003-api-mobile-boundary.md) | — |
+| Catálogo de eventos e regras de push | [`autotrack-api` ADR 0008](https://github.com/EngJao89/autotrack-api/blob/master/docs/adr/0008-push-event-catalog.md) (ATP-62) | Tipos/labels e parse do `data` em `src/features/notifications/`; roteamento em [`../notifications-routing.md`](../notifications-routing.md) |
 
 ## Backlog (ainda não aceitos como decisão fechada)
 
@@ -58,3 +59,4 @@ Estes temas existem no produto, mas **não** estão registrados como ADR `Aceito
 | [`../state-management.md`](../state-management.md) | Ownership de estado, políticas e PoC (ATP-3) |
 | [`../auth.md`](../auth.md) | Como configurar e usar auth no app (ATP-31/32) |
 | [`../design-system.md`](../design-system.md) | Tokens e primitivos UI (ATP-8) |
+| [`../notifications-routing.md`](../notifications-routing.md) | Tratamento de push e navegação por papel (ATP-68); catálogo canônico na API ADR 0008 |

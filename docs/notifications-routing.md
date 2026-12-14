@@ -2,6 +2,8 @@
 
 Push e toques na caixa levam o usuário/mecânico à tela certa **dentro do grupo de rotas do papel**, com checagens de segurança.
 
+Catálogo canônico de `eventType`, destinatários, textos e formato do `data` do push: **`autotrack-api` ADR 0008** ([`0008-push-event-catalog.md`](https://github.com/EngJao89/autotrack-api/blob/master/docs/adr/0008-push-event-catalog.md), ATP-62). Este doc cobre só o tratamento no cliente.
+
 ## Estados do app
 
 | Estado | Comportamento |
